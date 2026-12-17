@@ -1,0 +1,89 @@
+# PRD — Sistema de Gestión de Biblioteca Escolar
+
+> Documento de Requisitos de Producto. Define **qué** se construye y **por qué**.
+> El **cómo** de cada cambio vive en `specs/NNN-*/spec.md`.
+
+| Campo | Valor |
+|---|---|
+| Estado | Vivo (se actualiza con cada spec aceptada) |
+| Última revisión | 2026-12-17 |
+| Responsable | Biblioteca escolar (administración única) |
+
+## 1. Problema
+
+La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de video) y actividades de promoción de lectura en papel o planillas sueltas. Eso provoca:
+
+- Stock de libros inconsistente (no se sabe cuántos ejemplares hay disponibles).
+- Imposibilidad de producir estadísticas para la dirección.
+- Pérdida de historial y datos duplicados de usuarios.
+
+## 2. Objetivos
+
+| ID | Objetivo | Métrica de éxito |
+|---|---|---|
+| O1 | Registrar un servicio en < 30 s | Formularios de ≤ 4 campos obligatorios |
+| O2 | Stock de libros siempre consistente | 0 libros con `cantidad_disponible` < 0 o > `cantidad_total` |
+| O3 | Catálogo consultable por la comunidad | OPAC público sin login |
+| O4 | Reportes para la dirección | Exportación CSV por módulo y dashboard semanal |
+| O5 | Datos personales protegidos | Solo el admin accede a tablas con datos personales (RLS) |
+
+### No-objetivos
+
+- Multi-escuela / multi-tenant.
+- Pagos en línea por impresiones.
+- App móvil nativa.
+
+## 3. Usuarios (actores)
+
+| Actor | Autenticación | Puede |
+|---|---|---|
+| **Visitante** | Ninguna | Buscar en el catálogo (OPAC) |
+| **Estudiante / comunidad** | Google OAuth | Lo mismo que el visitante (reservado para futuras funciones) |
+| **Administrador/a (bibliotecario/a)** | Google OAuth + rol admin | CRUD completo de todos los módulos, exportaciones |
+
+## 4. Requisitos funcionales
+
+| ID | Módulo | Requisito | Estado |
+|---|---|---|---|
+| RF-01 | OPAC | Buscar libros por título, autor, ISBN o categoría sin iniciar sesión | ✅ |
+| RF-02 | Catalogación | Alta/edición/baja de libros, con autocompletado por ISBN/título (Google Books, Open Library) | ✅ |
+| RF-03 | Préstamos | Registrar préstamo, devolución y marcar vencidos | ✅ |
+| RF-04 | Préstamos | Descontar/reponer stock automáticamente en la base de datos | ✅ (spec 001) |
+| RF-05 | Usuarios | CRUD de docentes, padres y estudiantes | ✅ |
+| RF-06 | Usuarios | Importación masiva desde CSV con validación | ✅ (spec 002) |
+| RF-07 | Impresión | Registro de copias B/N o color con costo opcional | ✅ |
+| RF-08 | Sala de video | Registro de uso con propósito y horario | ✅ |
+| RF-09 | Lectura | Gestión de talleres, clubes, eventos, presentaciones | ✅ |
+| RF-10 | Dashboard | Estadísticas de hoy / semana | ✅ |
+| RF-11 | Exportación | CSV por módulo, seguro ante inyección de fórmulas | ✅ (spec 002) |
+| RF-12 | Roles | Admin(s) definidos en base de datos, no en código | 🧪 (spec 003, SQL aplicado, falta deploy) |
+
+## 5. Requisitos no funcionales
+
+| ID | Atributo | Requisito |
+|---|---|---|
+| RNF-01 | Seguridad | Toda autorización se aplica con RLS en PostgreSQL; la UI solo oculta, nunca protege |
+| RNF-02 | Integridad | Reglas de stock en triggers/constraints, no en el cliente |
+| RNF-03 | Privacidad | Cumplir Ley 25.326 (datos personales, incluidos menores): mínimo dato necesario |
+| RNF-04 | Rendimiento | Primera carga del panel admin < 3 s con 5 000 registros |
+| RNF-05 | Usabilidad | Responsive; utilizable en la PC de la biblioteca y en celular |
+| RNF-06 | Costo | Operable en planes gratuitos (Supabase Free + Netlify/Vercel) |
+| RNF-07 | Mantenibilidad | Cada cambio tiene spec; build verificado en CI |
+
+## 6. Restricciones técnicas
+
+- Frontend: React 18 + Vite 5 + Tailwind 3 (SPA estática).
+- Backend: Supabase (PostgreSQL + Auth + RLS). Sin servidor propio.
+- Hosting: estático con fallback SPA (`netlify.toml`).
+
+## 7. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| Un solo admin hardcodeado; si cambia el email, queda sin acceso | Spec 003 (tabla `roles`) |
+| Pérdida de datos (plan free sin backups automáticos garantizados) | Exportación periódica + `pg_dump` mensual |
+| Crecimiento de tablas degrada la carga completa | Paginación (spec futura) |
+
+## 8. Roadmap
+
+Ver el índice de `specs/README.md`.
