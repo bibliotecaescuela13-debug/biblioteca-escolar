@@ -19,6 +19,7 @@ Producto y requisitos: [`PRD.md`](PRD.md). Cambios: [`specs/`](specs/README.md).
 ```bash
 npm install
 npm run dev      # servidor local
+npm test         # tests unitarios (Vitest)
 npm run build    # verificación mínima obligatoria antes de commitear
 ```
 
@@ -30,7 +31,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 |---|---|
 | `src/App.jsx` | Toda la app: auth, navegación y los 8 módulos (monolito; ver spec 004) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
-| `src/lib/exportUtils.js` | Exportar/importar CSV, plantilla |
+| `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
 | `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
@@ -55,7 +56,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 2. No implementar una spec en estado `Propuesta` sin aprobación humana.
 3. Marcar tareas `[x]` en la spec a medida que se completan; actualizar el estado y la tabla del PRD al cerrar.
 4. Commits en *Conventional Commits* referenciando la spec: `feat(prestamos): … (spec 004)`.
-5. Ejecutar `npm run build` antes de dar el trabajo por terminado.
+5. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
 
 ## Convenciones
 
@@ -66,4 +67,4 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Deuda técnica conocida
 
-Ver specs 002–005: CSV inseguro, admin hardcodeado (`ADMIN_EMAIL` en `App.jsx` y en SQL), monolito, sin migraciones versionadas, sin tests ni CI, Node 18 EOL.
+Ver specs 003–005: admin hardcodeado (`ADMIN_EMAIL` en `App.jsx` y en SQL), monolito, sin migraciones versionadas, sin CI ni lint, Node 18 EOL.

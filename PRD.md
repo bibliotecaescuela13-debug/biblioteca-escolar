@@ -50,12 +50,12 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RF-03 | Préstamos | Registrar préstamo, devolución y marcar vencidos | ✅ |
 | RF-04 | Préstamos | Descontar/reponer stock automáticamente en la base de datos | ✅ (spec 001) |
 | RF-05 | Usuarios | CRUD de docentes, padres y estudiantes | ✅ |
-| RF-06 | Usuarios | Importación masiva desde CSV con validación | ⚠️ sin validación (spec 002) |
+| RF-06 | Usuarios | Importación masiva desde CSV con validación | ✅ (spec 002) |
 | RF-07 | Impresión | Registro de copias B/N o color con costo opcional | ✅ |
 | RF-08 | Sala de video | Registro de uso con propósito y horario | ✅ |
 | RF-09 | Lectura | Gestión de talleres, clubes, eventos, presentaciones | ✅ |
 | RF-10 | Dashboard | Estadísticas de hoy / semana | ✅ |
-| RF-11 | Exportación | CSV por módulo, seguro ante inyección de fórmulas | ⚠️ (spec 002) |
+| RF-11 | Exportación | CSV por módulo, seguro ante inyección de fórmulas | ✅ (spec 002) |
 | RF-12 | Roles | Admin(s) definidos en base de datos, no en código | ⏳ (spec 003) |
 
 ## 5. Requisitos no funcionales
