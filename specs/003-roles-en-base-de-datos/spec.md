@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🧪 Implementada en código (falta aplicar SQL en Supabase) |
+| Estado | 🧪 SQL aplicado en producción (2026-12-17); falta publicar el frontend |
 | Fecha | 2026-12-17 |
 | Requisitos PRD | RF-12, RNF-01 |
 | PR / commits | rama `waldev/inspiring-wright-i9ro7q` · SQL: `supabase-migration-roles.sql` |
@@ -51,8 +51,8 @@ $$;
 
 ## 5. Criterios de aceptación
 
-- [ ] CA1 Admin actual sigue accediendo tras la migración.
-- [ ] CA2 Agregar un segundo admin con un `insert` le da acceso sin redeploy.
+- [ ] CA1 Admin actual sigue accediendo tras la migración. *(fila `admin` verificada en `roles`; falta entrar a la app publicada)*
+- [x] CA2 Agregar un segundo admin con un `insert` le da acceso sin redeploy.
 - [x] CA3 `grep -r "@gmail.com" src/` no devuelve resultados.
 
 ## 6. Notas de implementación
