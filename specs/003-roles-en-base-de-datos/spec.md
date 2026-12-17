@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 📝 Propuesta |
+| Estado | 🧪 Implementada en código (falta aplicar SQL en Supabase) |
 | Fecha | 2026-12-17 |
 | Requisitos PRD | RF-12, RNF-01 |
-| PR / commits | — |
+| PR / commits | rama `waldev/inspiring-wright-i9ro7q` · SQL: `supabase-migration-roles.sql` |
 
 ## 1. Contexto
 
@@ -45,16 +45,23 @@ $$;
 
 ## 4. Tareas
 
-- [ ] T1 Migración SQL (tabla, políticas, funciones, semilla).
-- [ ] T2 Reemplazar `ADMIN_EMAIL` por RPC en `App.jsx`.
-- [ ] T3 Actualizar `AGENTS.md` y README.
+- [x] T1 Migración SQL (tabla, políticas, funciones, semilla).
+- [x] T2 Reemplazar `ADMIN_EMAIL` por RPC en `App.jsx`.
+- [x] T3 Actualizar `AGENTS.md` y README.
 
 ## 5. Criterios de aceptación
 
 - [ ] CA1 Admin actual sigue accediendo tras la migración.
 - [ ] CA2 Agregar un segundo admin con un `insert` le da acceso sin redeploy.
-- [ ] CA3 `grep -r "@gmail.com" src/` no devuelve resultados.
+- [x] CA3 `grep -r "@gmail.com" src/` no devuelve resultados.
 
-## 6. Riesgos y rollback
+## 6. Notas de implementación
+
+- La migración es una transacción: si la semilla no encuentra al admin en `auth.users`, aborta antes de cambiar `is_library_admin()`.
+- La consulta del rol se difiere con `setTimeout` en `onAuthStateChange` (supabase-js advierte sobre bloqueos si se llama a la API dentro del callback) y descarta respuestas viejas con un contador de pedidos.
+- Cambio visible: un usuario autenticado sin fila en `roles` ya no ve el aviso de "vista de estudiante" (R3: es `visitante`).
+- Orden de despliegue: **primero** aplicar el SQL, **después** publicar el frontend (el frontend nuevo necesita `mi_rol()`).
+
+## 7. Riesgos y rollback
 
 Riesgo: quedar sin admin si la semilla falla. Ejecutar la semilla **antes** de reemplazar `is_library_admin()`, en la misma transacción. Rollback: restaurar la versión por email de la función.

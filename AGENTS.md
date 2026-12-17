@@ -35,10 +35,11 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
 | `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
+| `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003) |
 
 ## Modelo de datos (resumen)
 
-`usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · `servicios_impresion` · `servicios_video` · `actividades_lectura` · `asistencia_lectura`.
+`roles` (user_id → auth.users, rol ∈ admin/estudiante; sin fila = visitante) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · `servicios_impresion` · `servicios_video` · `actividades_lectura` · `asistencia_lectura`.
 
 `usuario_nombre` y `libro_titulo` están desnormalizados a propósito (foto histórica del dato).
 
@@ -67,4 +68,4 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Deuda técnica conocida
 
-Ver specs 003–005: admin hardcodeado (`ADMIN_EMAIL` en `App.jsx` y en SQL), monolito, sin migraciones versionadas, sin CI ni lint, Node 18 EOL.
+Ver specs 004–005: monolito, sin migraciones versionadas, sin CI ni lint, Node 18 EOL.

@@ -22,7 +22,6 @@ import {
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { downloadExcelTemplate, exportToCSV, parseUsuariosCSV } from './lib/exportUtils';
 
-const ADMIN_EMAIL = 'bibliotecamarianomoreno9@gmail.com';
 
 export default function App() {
   const [activeModule, setActiveModule] = useState('opac');
@@ -76,7 +75,7 @@ export default function App() {
 
     const initializeAuth = async () => {
       const { data } = await supabase.auth.getSession();
-      handleSession(data.session);
+      await handleSession(data.session);
       setAuthLoading(false);
     };
 
@@ -85,8 +84,12 @@ export default function App() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      handleSession(nextSession);
-      setAuthLoading(false);
+      // supabase-js recomienda no llamar a otras APIs de Supabase dentro de este
+      // callback (puede bloquearse): se difiere la consulta del rol.
+      setTimeout(async () => {
+        await handleSession(nextSession);
+        setAuthLoading(false);
+      }, 0);
     });
 
     return () => subscription.unsubscribe();
@@ -98,24 +101,32 @@ export default function App() {
     }
   }, [isAdmin]);
 
-  const handleSession = (currentSession) => {
-    setSession(currentSession);
-    const email = currentSession?.user?.email?.toLowerCase() || '';
+  // El rol lo decide la base de datos (spec 003). La UI solo oculta; RLS protege.
+  const sessionRequestRef = useRef(0);
 
-    if (!email) {
+  const handleSession = async (currentSession) => {
+    const requestId = ++sessionRequestRef.current;
+    setSession(currentSession);
+
+    if (!currentSession?.user) {
       setIsAdmin(false);
       setIsStudent(false);
       return;
     }
 
-    if (email === ADMIN_EMAIL) {
-      setIsAdmin(true);
+    const { data: rol, error } = await supabase.rpc('mi_rol');
+    // Si llegó otra sesión mientras esperábamos, esta respuesta quedó vieja.
+    if (requestId !== sessionRequestRef.current) return;
+
+    if (error) {
+      toastError(`No se pudo obtener el rol: ${error.message}`);
+      setIsAdmin(false);
       setIsStudent(false);
       return;
     }
 
-    setIsAdmin(false);
-    setIsStudent(true);
+    setIsAdmin(rol === 'admin');
+    setIsStudent(rol === 'estudiante');
   };
 
   const loadPublicData = async () => {

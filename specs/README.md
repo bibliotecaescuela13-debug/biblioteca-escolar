@@ -34,6 +34,6 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 |---|---|---|---|
 | 001 | [Seguridad RLS e integridad de stock](001-seguridad-rls-y-stock/spec.md) | ✅ Implementada | — |
 | 002 | [Importación/exportación CSV segura](002-csv-seguro/spec.md) | ✅ Implementada | — |
-| 003 | [Roles en base de datos](003-roles-en-base-de-datos/spec.md) | 📝 Propuesta | Alta |
+| 003 | [Roles en base de datos](003-roles-en-base-de-datos/spec.md) | 🧪 Código listo, falta SQL | — |
 | 004 | [Modularización del frontend](004-modularizacion-frontend/spec.md) | 📝 Propuesta | Media |
 | 005 | [Migraciones versionadas y CI](005-migraciones-y-ci/spec.md) | 📝 Propuesta | Media |

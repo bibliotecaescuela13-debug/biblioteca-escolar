@@ -56,7 +56,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RF-09 | Lectura | Gestión de talleres, clubes, eventos, presentaciones | ✅ |
 | RF-10 | Dashboard | Estadísticas de hoy / semana | ✅ |
 | RF-11 | Exportación | CSV por módulo, seguro ante inyección de fórmulas | ✅ (spec 002) |
-| RF-12 | Roles | Admin(s) definidos en base de datos, no en código | ⏳ (spec 003) |
+| RF-12 | Roles | Admin(s) definidos en base de datos, no en código | 🧪 (spec 003, falta aplicar SQL) |
 
 ## 5. Requisitos no funcionales
 
@@ -80,7 +80,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 
 | Riesgo | Mitigación |
 |---|---|
-| Un solo admin hardcodeado; si cambia el email, queda sin acceso | Spec 003 |
+| Un solo admin hardcodeado; si cambia el email, queda sin acceso | Spec 003 (tabla `roles`) |
 | Pérdida de datos (plan free sin backups automáticos garantizados) | Exportación periódica + `pg_dump` mensual |
 | Crecimiento de tablas degrada la carga completa | Paginación (spec futura) |
 
