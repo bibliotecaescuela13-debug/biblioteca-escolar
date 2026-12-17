@@ -29,7 +29,11 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 | Ruta | Contenido |
 |---|---|
-| `src/App.jsx` | Toda la app: auth, navegación y los 8 módulos (monolito; ver spec 004) |
+| `src/App.jsx` | Layout, navegación, estado de las tablas y recarga por módulo |
+| `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
+| `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
+| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
@@ -68,4 +72,4 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Deuda técnica conocida
 
-Ver specs 004–005: monolito, sin migraciones versionadas, sin CI ni lint, Node 18 EOL.
+Ver specs 004–005: escrituras todavía dentro de los módulos (falta `useCrud`), sin migraciones versionadas, sin CI ni lint, Node 18 EOL.

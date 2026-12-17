@@ -1,19 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BarChart3, BookOpen, Library, LogIn, LogOut, Printer, Sparkles, Users, Video } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { ConfirmModal, ToastViewport } from './components/ui';
 import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components/layout';
+import { cargarTablas, TABLAS_ADMIN, TABLAS_AFECTADAS } from './services/tablas';
+import { useAuth } from './hooks/useAuth';
+import { useFeedback } from './hooks/useFeedback';
 import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura } from './modules';
 
 export default function App() {
   const [activeModule, setActiveModule] = useState('opac');
   const [loading, setLoading] = useState(true);
-  const [authLoading, setAuthLoading] = useState(true);
 
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isStudent, setIsStudent] = useState(false);
-
-  const [session, setSession] = useState(null);
   const [libros, setLibros] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [prestamos, setPrestamos] = useState([]);
@@ -21,60 +19,11 @@ export default function App() {
   const [serviciosVideo, setServiciosVideo] = useState([]);
   const [actividadesLectura, setActividadesLectura] = useState([]);
 
-  const [confirmState, setConfirmState] = useState(null);
-  const [toasts, setToasts] = useState([]);
-
-  const addToast = (type, message) => {
-    const id = crypto.randomUUID();
-    setToasts((prev) => [...prev, { id, type, message }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3500);
-  };
-
-  const toastSuccess = (message) => addToast('success', message);
-  const toastError = (message) => addToast('error', message);
-
-  const confirmAction = ({ title, text, confirmText = 'Confirmar', cancelText = 'Cancelar' }) =>
-    new Promise((resolve) => {
-      setConfirmState({ title, text, confirmText, cancelText, resolve });
-    });
-
-  const resolveConfirm = (value) => {
-    if (confirmState?.resolve) confirmState.resolve(value);
-    setConfirmState(null);
-  };
+  const { toasts, confirmState, toastSuccess, toastError, confirmAction, resolveConfirm } = useFeedback();
+  const { authLoading, session, isAdmin, isStudent } = useAuth({ onError: toastError });
 
   useEffect(() => {
     loadPublicData();
-  }, []);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setAuthLoading(false);
-      return;
-    }
-
-    const initializeAuth = async () => {
-      const { data } = await supabase.auth.getSession();
-      await handleSession(data.session);
-      setAuthLoading(false);
-    };
-
-    initializeAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      // supabase-js recomienda no llamar a otras APIs de Supabase dentro de este
-      // callback (puede bloquearse): se difiere la consulta del rol.
-      setTimeout(async () => {
-        await handleSession(nextSession);
-        setAuthLoading(false);
-      }, 0);
-    });
-
-    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -82,34 +31,6 @@ export default function App() {
       loadAdminData();
     }
   }, [isAdmin]);
-
-  // El rol lo decide la base de datos (spec 003). La UI solo oculta; RLS protege.
-  const sessionRequestRef = useRef(0);
-
-  const handleSession = async (currentSession) => {
-    const requestId = ++sessionRequestRef.current;
-    setSession(currentSession);
-
-    if (!currentSession?.user) {
-      setIsAdmin(false);
-      setIsStudent(false);
-      return;
-    }
-
-    const { data: rol, error } = await supabase.rpc('mi_rol');
-    // Si llegó otra sesión mientras esperábamos, esta respuesta quedó vieja.
-    if (requestId !== sessionRequestRef.current) return;
-
-    if (error) {
-      toastError(`No se pudo obtener el rol: ${error.message}`);
-      setIsAdmin(false);
-      setIsStudent(false);
-      return;
-    }
-
-    setIsAdmin(rol === 'admin');
-    setIsStudent(rol === 'estudiante');
-  };
 
   const loadPublicData = async () => {
     if (!isSupabaseConfigured) {
@@ -128,34 +49,27 @@ export default function App() {
     }
   };
 
-  const loadAdminData = async () => {
+  const SETTERS = {
+    usuarios: setUsuarios,
+    prestamos: setPrestamos,
+    servicios_impresion: setServiciosImpresion,
+    servicios_video: setServiciosVideo,
+    actividades_lectura: setActividadesLectura,
+    libros: setLibros,
+  };
+
+  // Recarga solo las tablas indicadas (spec 004 R4); sin argumentos, todo el panel.
+  const loadAdminData = async (tablas = TABLAS_ADMIN) => {
     try {
-      const [usersRes, loansRes, printRes, videoRes, readingRes, booksRes] = await Promise.all([
-        supabase.from('usuarios').select('*').order('nombre'),
-        supabase.from('prestamos').select('*').order('created_at', { ascending: false }),
-        supabase.from('servicios_impresion').select('*').order('created_at', { ascending: false }),
-        supabase.from('servicios_video').select('*').order('created_at', { ascending: false }),
-        supabase.from('actividades_lectura').select('*').order('fecha', { ascending: false }),
-        supabase.from('libros').select('*').order('titulo'),
-      ]);
-
-      if (usersRes.error) throw usersRes.error;
-      if (loansRes.error) throw loansRes.error;
-      if (printRes.error) throw printRes.error;
-      if (videoRes.error) throw videoRes.error;
-      if (readingRes.error) throw readingRes.error;
-      if (booksRes.error) throw booksRes.error;
-
-      setUsuarios(usersRes.data || []);
-      setPrestamos(loansRes.data || []);
-      setServiciosImpresion(printRes.data || []);
-      setServiciosVideo(videoRes.data || []);
-      setActividadesLectura(readingRes.data || []);
-      setLibros(booksRes.data || []);
+      const datos = await cargarTablas(tablas);
+      Object.entries(datos).forEach(([tabla, filas]) => SETTERS[tabla](filas));
     } catch (error) {
       toastError(`Error cargando panel admin: ${error.message}`);
     }
   };
+
+  const recargar = (modulo) => () => loadAdminData(TABLAS_AFECTADAS[modulo]);
+
 
   const loginWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
@@ -282,7 +196,7 @@ export default function App() {
         {isAdmin && activeModule === 'catalogacion' && (
           <ModuloCatalogacion
             libros={libros}
-            onReload={loadAdminData}
+            onReload={recargar('libros')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}
@@ -292,7 +206,7 @@ export default function App() {
         {isAdmin && activeModule === 'usuarios' && (
           <ModuloUsuarios
             usuarios={usuarios}
-            onReload={loadAdminData}
+            onReload={recargar('usuarios')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}
@@ -304,7 +218,7 @@ export default function App() {
             libros={libros}
             usuarios={usuarios}
             prestamos={prestamos}
-            onReload={loadAdminData}
+            onReload={recargar('prestamos')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}
@@ -315,7 +229,7 @@ export default function App() {
           <ModuloImpresion
             usuarios={usuarios}
             servicios={serviciosImpresion}
-            onReload={loadAdminData}
+            onReload={recargar('servicios_impresion')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}
@@ -326,7 +240,7 @@ export default function App() {
           <ModuloVideo
             usuarios={usuarios}
             servicios={serviciosVideo}
-            onReload={loadAdminData}
+            onReload={recargar('servicios_video')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}
@@ -336,7 +250,7 @@ export default function App() {
         {isAdmin && activeModule === 'lectura' && (
           <ModuloLectura
             actividades={actividadesLectura}
-            onReload={loadAdminData}
+            onReload={recargar('actividades_lectura')}
             toastSuccess={toastSuccess}
             toastError={toastError}
             confirmAction={confirmAction}

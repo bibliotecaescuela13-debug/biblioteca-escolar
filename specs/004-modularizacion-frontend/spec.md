@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 📝 Propuesta |
+| Estado | 🟡 Implementada parcialmente (falta `useCrud` y escrituras en `services/`) |
 | Fecha | 2026-12-17 |
 | Requisitos PRD | RNF-04, RNF-07 |
-| PR / commits | — |
+| PR / commits | rama `waldev/inspiring-wright-i9ro7q` |
 
 ## 1. Contexto
 
@@ -33,17 +33,23 @@ src/
 
 ## 4. Tareas
 
-- [ ] T1 Extraer componentes UI.
-- [ ] T2 Crear `services/` y `useCrud`.
-- [ ] T3 Migrar módulos de a uno (un commit por módulo).
-- [ ] T4 Recarga por tabla.
+- [x] T1 Extraer componentes UI (`components/ui`, `components/layout`).
+- [ ] T2 Crear `services/` y `useCrud`. *(hecho: `services/tablas.js` (lecturas), `services/bookLookup.js`, `hooks/useAuth`, `hooks/useFeedback`; pendiente: `useCrud` y mover insert/update/delete de los módulos a `services/`)*
+- [x] T3 Migrar módulos a `src/modules/` (en un solo commit, generado por script: el código de cada función se movió sin cambios).
+- [x] T4 Recarga por tabla (`TABLAS_AFECTADAS`).
 
 ## 5. Criterios de aceptación
 
-- [ ] CA1 `npm run build` sin errores ni warnings nuevos.
-- [ ] CA2 Prueba manual de alta/edición/baja en los 7 módulos.
-- [ ] CA3 `wc -l src/**/*.jsx` ≤ 300 por archivo.
+- [x] CA1 `npm run build` sin errores ni warnings nuevos.
+- [ ] CA2 Prueba manual de alta/edición/baja en los 7 módulos. *(prueba automática con Supabase simulado: los 7 módulos se renderizan sin errores y borrar una actividad hace 1 DELETE + 1 GET de su tabla; falta probar contra la base real)*
+- [x] CA3 `wc -l src/**/*.jsx` ≤ 300 por archivo.
 
-## 6. Riesgos y rollback
+## 6. Notas de implementación
+
+- Recarga por módulo: préstamos también recarga `libros` (stock por trigger) y usuarios recarga impresión y video (`ON DELETE CASCADE`).
+- `useCrud` quedó afuera a propósito: cada módulo arma su payload distinto (stock, fechas, costos) y un hook genérico ahora cambiaría comportamiento; conviene hacerlo con tests de componentes.
+- Archivo más largo: `src/App.jsx` (272 líneas).
+
+## 7. Riesgos y rollback
 
 Refactor grande: hacerlo incremental, un PR por grupo de módulos.
