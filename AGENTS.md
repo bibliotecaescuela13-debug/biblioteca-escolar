@@ -1,0 +1,69 @@
+# AGENTS.md — Contexto para IA y agentes de código
+
+Guía para cualquier asistente (Claude Code, Codex, Copilot, Cursor…) que trabaje en este repositorio. Leer **antes** de modificar código.
+
+## Qué es
+
+SPA de gestión para una **biblioteca escolar argentina**: catálogo público (OPAC), préstamos, usuarios, impresiones, sala de video, promoción de lectura y dashboard. Idioma del dominio, la UI y la documentación: **español (rioplatense)**.
+
+Producto y requisitos: [`PRD.md`](PRD.md). Cambios: [`specs/`](specs/README.md).
+
+## Stack
+
+- React 18 + Vite 5 + Tailwind 3 + `lucide-react` (JavaScript, sin TypeScript).
+- Supabase: PostgreSQL + Auth (Google OAuth) + RLS. **No hay backend propio.**
+- Deploy estático (Netlify, `netlify.toml`; fallback SPA a `index.html`).
+
+## Comandos
+
+```bash
+npm install
+npm run dev      # servidor local
+npm run build    # verificación mínima obligatoria antes de commitear
+```
+
+Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Sin ellas la app arranca en modo degradado (`isSupabaseConfigured = false`).
+
+## Mapa del código
+
+| Ruta | Contenido |
+|---|---|
+| `src/App.jsx` | Toda la app: auth, navegación y los 8 módulos (monolito; ver spec 004) |
+| `src/lib/supabase.js` | Cliente Supabase con validación de env |
+| `src/lib/exportUtils.js` | Exportar/importar CSV, plantilla |
+| `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
+| `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
+| `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
+
+## Modelo de datos (resumen)
+
+`usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · `servicios_impresion` · `servicios_video` · `actividades_lectura` · `asistencia_lectura`.
+
+`usuario_nombre` y `libro_titulo` están desnormalizados a propósito (foto histórica del dato).
+
+## Reglas invariantes (NO romper)
+
+1. **La seguridad vive en RLS, no en React.** Ocultar un botón no protege nada. Todo cambio de permisos se hace en SQL con políticas.
+2. **El stock lo maneja la base de datos.** Nunca enviar `cantidad_disponible` desde el cliente ni recalcularlo en JS; lo ajustan los triggers `actualizar_disponibilidad_libro` y `ajustar_disponibilidad_por_total`.
+3. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
+4. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
+5. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
+
+## Flujo de trabajo (Spec-Driven Development)
+
+1. Si el cambio no es trivial, buscar o crear su spec en `specs/NNN-nombre/spec.md` desde `specs/_plantilla/spec.md`.
+2. No implementar una spec en estado `Propuesta` sin aprobación humana.
+3. Marcar tareas `[x]` en la spec a medida que se completan; actualizar el estado y la tabla del PRD al cerrar.
+4. Commits en *Conventional Commits* referenciando la spec: `feat(prestamos): … (spec 004)`.
+5. Ejecutar `npm run build` antes de dar el trabajo por terminado.
+
+## Convenciones
+
+- Componentes en PascalCase con prefijo `Modulo` para pantallas (`ModuloPrestamos`).
+- Notificaciones con `toastSuccess`/`toastError`; confirmaciones con `confirmAction` (no `alert`/`confirm` nativos).
+- Estilos solo con clases Tailwind; paleta cálida (amber/orange/red).
+- Fechas: columnas `DATE` en formato ISO `YYYY-MM-DD`.
+
+## Deuda técnica conocida
+
+Ver specs 002–005: CSV inseguro, admin hardcodeado (`ADMIN_EMAIL` en `App.jsx` y en SQL), monolito, sin migraciones versionadas, sin tests ni CI, Node 18 EOL.
