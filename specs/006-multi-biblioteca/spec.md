@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fase 1 escrita y probada en local; falta aplicar en Supabase |
+| Estado | 🔨 En curso — fase 1 aplicada en producción (2026-12-18, 77 obras); sigue la fase 2 |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
 | PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` |
