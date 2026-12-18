@@ -237,7 +237,7 @@ commit;
 -- Políticas activas por tabla (cada tabla de datos debe tener "Admin de la biblioteca"):
 --   select tablename, policyname from pg_policies where schemaname = 'public' order by 1, 2;
 --
--- Columnas NOT NULL (las 7 deben decir NO):
+-- Columnas NOT NULL (las 7 tablas de datos deben decir NO; membresias.biblioteca_id es NULL a propósito para el super admin):
 --   select table_name, is_nullable from information_schema.columns
 --   where table_schema = 'public' and column_name = 'biblioteca_id' order by 1;
 --
