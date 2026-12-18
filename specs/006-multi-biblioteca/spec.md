@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); sigue la fase 3 (frontend) |
+| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); entregas 3a y 3b listas; sigue 3c (super admin) |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
 | PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` · Fase 2: `supabase-migration-006-fase2-politicas.sql` |
@@ -194,9 +194,9 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [x] T1b SQL fase 1: `obras` + `libros.obra_id` con deduplicación por ISBN normalizado. *(ver nota de implementación: el renombre a `existencias` se posterga)*
 - [x] T2 SQL fase 2 (políticas, `not null`, FKs compuestas, `default` temporal).
 - [x] T3 Tests de aislación de RLS (R12): script SQL que simula dos admins con `set local request.jwt.claims` y verifica lecturas y escrituras cruzadas.
-- [ ] T4 Router y `useBibliotecaActual`; `mis_membresias()` en `useAuth`.
-- [ ] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`.
-- [ ] T6 Página `/` con bibliotecas activas y OPAC por `slug`.
+- [x] T4 Router (`useRuta`, `lib/rutas.js`) y `useBiblioteca(slug)`; `mis_membresias()` en `useAuth`. *(entrega 3b)*
+- [x] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`. *(entrega 3b)*
+- [x] T6 Página `/` con bibliotecas activas y OPAC por `slug`. *(entrega 3b)*
 - [ ] T7 `ModuloSuperAdmin` + `estadisticas_bibliotecas()`.
 - [x] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS. *(entrega 3a)*
 - [ ] T8b Catalogación con búsqueda en `obras` y edición según R18.
@@ -241,6 +241,15 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - La biblioteca se elige con `VITE_BIBLIOTECA_SLUG` (por defecto `mariano-moreno`); en la 3b sale de la URL. Si Supabase no responde se usan los datos de respaldo, nunca queda la app sin nombre.
 - Se corrigió de paso el `@import` de Google Fonts, que estaba después de `@tailwind` (los navegadores ignoran un `@import` que no va al principio).
 - Pendiente para la 3b: el enlace de Facebook de "Recursos y herramientas" es de la Escuela 13; los recursos deberían ser por biblioteca.
+
+## 5 quinquies. Notas de implementación — entrega 3b (rutas y contexto)
+
+- Rutas: `/` lista las bibliotecas activas (con una sola entra directo), `/b/:slug` es la app de esa biblioteca, el resto muestra "no encontrada". Sin dependencia nueva: History API en `useRuta`; Netlify ya redirige todo a `index.html`.
+- `AppBiblioteca` se monta con `key={slug}`: al cambiar de biblioteca no queda estado de la anterior.
+- Permisos de UI con `permisosEn(membresias, bibliotecaId)`. El super admin **no** ve datos personales de una biblioteca por ser super admin (coincide con `es_admin_de`, R14); solo si además es admin de ella.
+- Lecturas: todas con `.eq('biblioteca_id', id)` además del RLS (un admin de dos bibliotecas vería las dos). Altas: `conBiblioteca(filas, id)`; el default de la columna sigue como red hasta la fase 4.
+- Recursos del OPAC por biblioteca: `supabase-migration-006-fase3-recursos.sql` (columna `bibliotecas.recursos jsonb`). El frontend descarta recursos sin título o con URL que no sea http(s).
+- Login: `redirectTo` vuelve a la misma `/b/:slug`.
 
 ## 6. Riesgos y rollback
 

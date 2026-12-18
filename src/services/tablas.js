@@ -1,14 +1,24 @@
 import { supabase } from '../lib/supabase';
 
 // Consulta de lectura de cada tabla del panel (spec 004). Un único lugar para el orden de cada listado.
-const CONSULTAS = {
-  usuarios: () => supabase.from('usuarios').select('*').order('nombre'),
-  prestamos: () => supabase.from('prestamos').select('*').order('created_at', { ascending: false }),
-  servicios_impresion: () => supabase.from('servicios_impresion').select('*').order('created_at', { ascending: false }),
-  servicios_video: () => supabase.from('servicios_video').select('*').order('created_at', { ascending: false }),
-  actividades_lectura: () => supabase.from('actividades_lectura').select('*').order('fecha', { ascending: false }),
-  libros: () => supabase.from('libros').select('*').order('titulo'),
+// Siempre filtradas por biblioteca: el RLS ya lo garantiza, el filtro evita traer filas de otras
+// bibliotecas que la persona también administre (spec 006 §3.5).
+const ORDEN = {
+  usuarios: ['nombre', true],
+  prestamos: ['created_at', false],
+  servicios_impresion: ['created_at', false],
+  servicios_video: ['created_at', false],
+  actividades_lectura: ['fecha', false],
+  libros: ['titulo', true],
 };
+
+const CONSULTAS = Object.fromEntries(
+  Object.entries(ORDEN).map(([tabla, [columna, ascending]]) => [
+    tabla,
+    (bibliotecaId) =>
+      supabase.from(tabla).select('*').eq('biblioteca_id', bibliotecaId).order(columna, { ascending }),
+  ]),
+);
 
 export const TABLAS_ADMIN = Object.keys(CONSULTAS);
 
@@ -25,8 +35,9 @@ export const TABLAS_AFECTADAS = {
 };
 
 // Devuelve { [tabla]: filas }. Lanza el primer error de Supabase.
-export async function cargarTablas(tablas) {
-  const resultados = await Promise.all(tablas.map((t) => CONSULTAS[t]()));
+export async function cargarTablas(tablas, bibliotecaId) {
+  if (!bibliotecaId) throw new Error('Falta la biblioteca');
+  const resultados = await Promise.all(tablas.map((t) => CONSULTAS[t](bibliotecaId)));
   const datos = {};
   resultados.forEach((res, i) => {
     if (res.error) throw res.error;
@@ -34,3 +45,11 @@ export async function cargarTablas(tablas) {
   });
   return datos;
 }
+
+// Catálogo público (OPAC) de una biblioteca.
+export async function cargarCatalogo(bibliotecaId) {
+  return (await cargarTablas(['libros'], bibliotecaId)).libros;
+}
+
+// Agrega la biblioteca a filas nuevas (spec 006 R7: toda alta indica su biblioteca).
+export const conBiblioteca = (filas, bibliotecaId) => filas.map((f) => ({ ...f, biblioteca_id: bibliotecaId }));

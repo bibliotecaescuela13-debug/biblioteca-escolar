@@ -1,24 +1,36 @@
 import { useEffect, useState } from 'react';
 import { BIBLIOTECA_RESPALDO, cargarBiblioteca } from '../services/biblioteca';
 
-// Carga la identidad de la biblioteca y aplica su tema a <html data-tema="...">.
-export function useBiblioteca({ onError } = {}) {
-  const [biblioteca, setBiblioteca] = useState(BIBLIOTECA_RESPALDO);
+// Carga la biblioteca de la URL y aplica su tema a <html data-tema="...">.
+// estado: 'cargando' | 'lista' | 'no_encontrada' | 'sin_conexion' (usa el respaldo).
+export function useBiblioteca(slug) {
+  const [biblioteca, setBiblioteca] = useState(null);
+  const [estado, setEstado] = useState('cargando');
 
   useEffect(() => {
     let vigente = true;
-    cargarBiblioteca()
-      .then((b) => vigente && setBiblioteca(b))
-      .catch((error) => onError?.(`No se pudieron cargar los datos de la biblioteca: ${error.message}`));
+    setEstado('cargando');
+    cargarBiblioteca(slug)
+      .then((b) => {
+        if (!vigente) return;
+        setBiblioteca(b);
+        setEstado(b ? 'lista' : 'no_encontrada');
+      })
+      .catch(() => {
+        if (!vigente) return;
+        setBiblioteca(BIBLIOTECA_RESPALDO);
+        setEstado('sin_conexion');
+      });
     return () => {
       vigente = false;
     };
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
+    if (!biblioteca) return;
     document.documentElement.dataset.tema = biblioteca.tema;
     document.title = `${biblioteca.nombre}${biblioteca.escuela ? ` | ${biblioteca.escuela}` : ''}`;
   }, [biblioteca]);
 
-  return biblioteca;
+  return { biblioteca, estado };
 }

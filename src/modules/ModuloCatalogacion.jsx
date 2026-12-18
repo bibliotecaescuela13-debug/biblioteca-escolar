@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Library, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 import { fetchBookCandidates } from '../services/bookLookup';
 
-export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { titulo: '', autor: '', isbn: '', categoria: '', ubicacion: '', cantidad_total: '1', portada_url: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -38,7 +39,7 @@ export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError,
 
     const { error } = editId
       ? await supabase.from('libros').update(payload).eq('id', editId)
-      : await supabase.from('libros').insert([payload]);
+      : await supabase.from('libros').insert(conBiblioteca([payload], bibliotecaId));
 
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Libro actualizado.' : 'Libro agregado.');
