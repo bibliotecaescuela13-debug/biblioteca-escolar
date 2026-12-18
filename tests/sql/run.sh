@@ -23,3 +23,6 @@ psql -q -d $DB -f tests/sql/30-flujos-app.sql   # el ERROR de RLS en "OTRA CUENT
 $P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true
 $P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true   # idempotencia
 $P -f tests/sql/40-aislacion-fase2.sql
+$P -f supabase-migration-006-fase3-recursos.sql
+$P -f supabase-migration-006-fase3-recursos.sql   # idempotencia
+$P -tAc "select case when jsonb_array_length(recursos) = 3 then 'OK fase3: 3 recursos' else 'FALLA fase3' end from bibliotecas where slug = 'mariano-moreno'"

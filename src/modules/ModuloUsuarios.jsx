@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Download, Plus, Upload, Users, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { downloadExcelTemplate, exportToCSV, parseUsuariosCSV } from '../lib/exportUtils';
 import { ActionButtons, SimpleTable, FormGrid, Input, Select, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
-export function ModuloUsuarios({ usuarios, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloUsuarios({ bibliotecaId, usuarios, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { nombre: '', tipo: 'docente', identificacion: '', grado: '', seccion: '', telefono: '', email: '' };
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -17,7 +18,7 @@ export function ModuloUsuarios({ usuarios, onReload, toastSuccess, toastError, c
     e.preventDefault();
     const { error } = editId
       ? await supabase.from('usuarios').update(formData).eq('id', editId)
-      : await supabase.from('usuarios').insert([formData]);
+      : await supabase.from('usuarios').insert(conBiblioteca([formData], bibliotecaId));
 
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Usuario actualizado.' : 'Usuario creado.');
@@ -63,7 +64,7 @@ export function ModuloUsuarios({ usuarios, onReload, toastSuccess, toastError, c
     }
     if (!rows.length) return toastError('CSV vacío o mal formateado.');
 
-    const { error } = await supabase.from('usuarios').insert(rows);
+    const { error } = await supabase.from('usuarios').insert(conBiblioteca(rows, bibliotecaId));
     if (error) return toastError(error.message);
     toastSuccess(`${rows.length} usuarios importados.`);
     setShowImport(false);

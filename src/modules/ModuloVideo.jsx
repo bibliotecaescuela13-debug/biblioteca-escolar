@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Video } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, SimpleTable, Input, Select, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
-export function ModuloVideo({ usuarios, servicios, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloVideo({ bibliotecaId, usuarios, servicios, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { usuario_id: '', proposito: '', duracion_minutos: '', hora_inicio: '', detalles: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -26,7 +27,7 @@ export function ModuloVideo({ usuarios, servicios, onReload, toastSuccess, toast
       fecha: new Date().toISOString().split('T')[0],
     };
 
-    const { error } = editId ? await supabase.from('servicios_video').update(payload).eq('id', editId) : await supabase.from('servicios_video').insert([payload]);
+    const { error } = editId ? await supabase.from('servicios_video').update(payload).eq('id', editId) : await supabase.from('servicios_video').insert(conBiblioteca([payload], bibliotecaId));
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Uso de sala actualizado.' : 'Uso de sala registrado.');
     setEditId(null);

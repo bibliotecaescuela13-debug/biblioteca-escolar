@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-// Sesión de Google y rol desde la base de datos (spec 003). La UI solo oculta; RLS protege.
+// Sesión de Google y membresías desde la base de datos (spec 006). La UI solo oculta; RLS protege.
+// membresias: [{ biblioteca_id, slug, nombre, rol }] — rol ∈ superadmin (biblioteca_id null), admin, estudiante.
 export function useAuth({ onError }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [session, setSession] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isStudent, setIsStudent] = useState(false);
+  const [membresias, setMembresias] = useState([]);
   const sessionRequestRef = useRef(0);
 
   const handleSession = async (currentSession) => {
@@ -14,24 +14,21 @@ export function useAuth({ onError }) {
     setSession(currentSession);
 
     if (!currentSession?.user) {
-      setIsAdmin(false);
-      setIsStudent(false);
+      setMembresias([]);
       return;
     }
 
-    const { data: rol, error } = await supabase.rpc('mi_rol');
+    const { data, error } = await supabase.rpc('mis_membresias');
     // Si llegó otra sesión mientras esperábamos, esta respuesta quedó vieja.
     if (requestId !== sessionRequestRef.current) return;
 
     if (error) {
-      onError(`No se pudo obtener el rol: ${error.message}`);
-      setIsAdmin(false);
-      setIsStudent(false);
+      onError(`No se pudieron obtener los permisos: ${error.message}`);
+      setMembresias([]);
       return;
     }
 
-    setIsAdmin(rol === 'admin');
-    setIsStudent(rol === 'estudiante');
+    setMembresias(data || []);
   };
 
   useEffect(() => {
@@ -62,5 +59,5 @@ export function useAuth({ onError }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  return { authLoading, session, isAdmin, isStudent };
+  return { authLoading, session, membresias };
 }

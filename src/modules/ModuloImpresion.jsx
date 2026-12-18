@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Printer } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, SimpleTable, Input, Select, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
-export function ModuloImpresion({ usuarios, servicios, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloImpresion({ bibliotecaId, usuarios, servicios, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { usuario_id: '', cantidad_copias: '', tipo_impresion: 'blanco_negro', costo: '', detalles: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -26,7 +27,7 @@ export function ModuloImpresion({ usuarios, servicios, onReload, toastSuccess, t
       hora: new Date().toTimeString().split(' ')[0],
     };
 
-    const { error } = editId ? await supabase.from('servicios_impresion').update(payload).eq('id', editId) : await supabase.from('servicios_impresion').insert([payload]);
+    const { error } = editId ? await supabase.from('servicios_impresion').update(payload).eq('id', editId) : await supabase.from('servicios_impresion').insert(conBiblioteca([payload], bibliotecaId));
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Registro de impresión actualizado.' : 'Registro de impresión creado.');
     setEditId(null);

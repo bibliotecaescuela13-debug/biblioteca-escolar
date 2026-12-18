@@ -29,12 +29,14 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 | Ruta | Contenido |
 |---|---|
-| `src/App.jsx` | Layout, navegación, estado de las tablas y recarga por módulo |
+| `src/App.jsx` | Ruteador: `/` → `PaginaInicio`, `/b/:slug` → `AppBiblioteca`, resto → 404 (`src/pages/`) |
+| `src/AppBiblioteca.jsx` | Layout de una biblioteca, navegación, estado de las tablas y recarga por módulo |
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
-| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useBiblioteca` (identidad + tema), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
+| `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
 | `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
+| `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
@@ -43,6 +45,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
 | `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
 | `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
+| `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
@@ -55,9 +58,10 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 1. **La seguridad vive en RLS, no en React.** Ocultar un botón no protege nada. Todo cambio de permisos se hace en SQL con políticas.
 2. **El stock lo maneja la base de datos.** Nunca enviar `cantidad_disponible` desde el cliente ni recalcularlo en JS; lo ajustan los triggers `actualizar_disponibilidad_libro` y `ajustar_disponibilidad_por_total`.
-3. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
-4. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
-5. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
+3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
+4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
+5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
+6. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
 
 ## Flujo de trabajo (Spec-Driven Development)
 

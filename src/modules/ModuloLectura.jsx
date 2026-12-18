@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, SimpleTable, Input, Select, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
-export function ModuloLectura({ actividades, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloLectura({ bibliotecaId, actividades, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { nombre_actividad: '', tipo: 'taller', descripcion: '', fecha: new Date().toISOString().split('T')[0], participantes: '', responsable: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -14,7 +15,7 @@ export function ModuloLectura({ actividades, onReload, toastSuccess, toastError,
   const save = async (e) => {
     e.preventDefault();
     const payload = { ...formData, descripcion: formData.descripcion || null, participantes: formData.participantes ? parseInt(formData.participantes, 10) : null, responsable: formData.responsable || null };
-    const { error } = editId ? await supabase.from('actividades_lectura').update(payload).eq('id', editId) : await supabase.from('actividades_lectura').insert([payload]);
+    const { error } = editId ? await supabase.from('actividades_lectura').update(payload).eq('id', editId) : await supabase.from('actividades_lectura').insert(conBiblioteca([payload], bibliotecaId));
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Actividad actualizada.' : 'Actividad registrada.');
     setEditId(null);

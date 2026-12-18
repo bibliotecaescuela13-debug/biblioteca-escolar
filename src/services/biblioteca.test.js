@@ -1,27 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { BIBLIOTECA_RESPALDO, normalizarBiblioteca, ubicacionCompleta } from './biblioteca';
+import { normalizarBiblioteca, normalizarRecursos, ubicacionCompleta } from './biblioteca';
 
 describe('normalizarBiblioteca (spec 006 R20–R22)', () => {
-  it('sin fila usa el respaldo', () => {
-    expect(normalizarBiblioteca(null)).toEqual(BIBLIOTECA_RESPALDO);
-  });
-
-  it('toma los datos de la base y completa vacíos con el respaldo', () => {
-    const b = normalizarBiblioteca({ nombre: 'Biblioteca Sarmiento', escuela: '', tema: 'bosque', logo_url: null });
-    expect(b.nombre).toBe('Biblioteca Sarmiento');
-    expect(b.escuela).toBe(BIBLIOTECA_RESPALDO.escuela);
-    expect(b.tema).toBe('bosque');
-    expect(b.logo_url).toBeNull();
+  it('toma los datos de la base y no inventa los vacíos', () => {
+    const b = normalizarBiblioteca({ id: '1', slug: 'sarmiento', nombre: 'Biblioteca Sarmiento', escuela: null, tema: 'bosque' });
+    expect(b).toMatchObject({ nombre: 'Biblioteca Sarmiento', escuela: '', tema: 'bosque', logo_url: null, recursos: [] });
   });
 
   it('un tema desconocido vuelve a cálido', () => {
     expect(normalizarBiblioteca({ nombre: 'X', tema: 'neon' }).tema).toBe('calido');
+  });
+
+  it('descarta un logo con URL no http(s)', () => {
+    expect(normalizarBiblioteca({ nombre: 'X', logo_url: 'javascript:alert(1)' }).logo_url).toBeNull();
+    expect(normalizarBiblioteca({ nombre: 'X', logo_url: 'https://x.org/logo.png' }).logo_url).toBe('https://x.org/logo.png');
+  });
+});
+
+describe('normalizarRecursos', () => {
+  it('filtra enlaces inseguros o incompletos y completa el ícono', () => {
+    const r = normalizarRecursos([
+      { titulo: 'Bien', url: 'https://ejemplo.org' },
+      { titulo: 'Malo', url: 'javascript:alert(1)' },
+      { titulo: '', url: 'https://x.org' },
+      null,
+      { titulo: 'Sin url' },
+    ]);
+    expect(r).toEqual([{ icono: '🔗', titulo: 'Bien', descripcion: '', url: 'https://ejemplo.org' }]);
+  });
+
+  it('si no es un arreglo devuelve vacío', () => {
+    expect(normalizarRecursos(undefined)).toEqual([]);
+    expect(normalizarRecursos({})).toEqual([]);
   });
 });
 
 describe('ubicacionCompleta', () => {
   it('une dirección y localidad omitiendo vacíos', () => {
     expect(ubicacionCompleta({ direccion: 'Eva Perón 651', localidad: 'General Ramírez' })).toBe('Eva Perón 651, General Ramírez');
-    expect(ubicacionCompleta({ direccion: null, localidad: 'Paraná' })).toBe('Paraná');
+    expect(ubicacionCompleta({ direccion: '', localidad: 'Paraná' })).toBe('Paraná');
   });
 });

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, Input, Select, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
-export function ModuloPrestamos({ libros, usuarios, prestamos, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { usuario_id: '', libro_id: '', fecha_devolucion_esperada: '', notas: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -32,7 +33,7 @@ export function ModuloPrestamos({ libros, usuarios, prestamos, onReload, toastSu
 
     const { error } = editId
       ? await supabase.from('prestamos').update({ ...payload, fecha_devolucion_real: null }).eq('id', editId)
-      : await supabase.from('prestamos').insert([payload]);
+      : await supabase.from('prestamos').insert(conBiblioteca([payload], bibliotecaId));
 
     if (error) return toastError(error.message);
     toastSuccess(editId ? 'Préstamo actualizado.' : 'Préstamo registrado.');

@@ -10,26 +10,8 @@ export function ModuloOPAC({ libros, biblioteca }) {
     return libros.filter((l) => (l.titulo || '').toLowerCase().includes(term) || (l.autor || '').toLowerCase().includes(term));
   }, [libros, query]);
 
-  const recursos = [
-    {
-      icon: '📘',
-      title: 'Seguinos en Facebook',
-      description: `Novedades, eventos y noticias de la ${biblioteca.escuela || biblioteca.nombre}.`,
-      url: 'https://www.facebook.com/61574999103555',
-    },
-    {
-      icon: '📝',
-      title: 'App Notitas',
-      description: 'Herramienta para crear y previsualizar notitas para imprimir. Ideal para comunicados rápidos.',
-      url: 'https://wox9000.github.io/app-Notitas/',
-    },
-    {
-      icon: '🔤',
-      title: 'Convertir Apellidos',
-      description: 'Utilidad para formatear y ordenar listas de nombres y apellidos por género. Muy útil para docentes.',
-      url: 'https://wox9000.github.io/appConvertirApellidos/',
-    },
-  ];
+  // Recursos propios de cada biblioteca (bibliotecas.recursos, spec 006).
+  const recursos = biblioteca.recursos || [];
 
   return (
     <section className="space-y-6">
@@ -70,14 +52,15 @@ export function ModuloOPAC({ libros, biblioteca }) {
         })}
       </div>
 
+      {recursos.length > 0 && (
       <section className="bg-white rounded-2xl shadow-xl p-6 border-l-8 border-secundario-500">
         <h3 className="text-2xl font-bold text-gray-800 mb-4">Recursos y herramientas</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {recursos.map((item) => (
-            <article key={item.title} className="rounded-xl border border-primario-200 bg-gradient-to-br from-primario-50 to-secundario-100 p-5 shadow hover:shadow-lg transition-all">
-              <div className="text-3xl mb-2">{item.icon}</div>
-              <h4 className="font-bold text-primario-900 text-lg">{item.title}</h4>
-              <p className="text-sm text-primario-800 mt-2 min-h-[72px]">{item.description}</p>
+            <article key={item.url} className="rounded-xl border border-primario-200 bg-gradient-to-br from-primario-50 to-secundario-100 p-5 shadow hover:shadow-lg transition-all">
+              <div className="text-3xl mb-2">{item.icono}</div>
+              <h4 className="font-bold text-primario-900 text-lg">{item.titulo}</h4>
+              <p className="text-sm text-primario-800 mt-2 min-h-[72px]">{item.descripcion}</p>
               <a
                 href={item.url}
                 target="_blank"
@@ -90,6 +73,7 @@ export function ModuloOPAC({ libros, biblioteca }) {
           ))}
         </div>
       </section>
+      )}
     </section>
   );
 }
