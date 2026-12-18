@@ -7,9 +7,9 @@ export function Dashboard({ usuarios, prestamos, serviciosImpresion, serviciosVi
     { icon: Users, label: 'Usuarios', value: usuarios.length, color: 'from-cyan-500 to-cyan-700' },
     { icon: BookOpen, label: 'Préstamos Activos', value: prestamosActivos, color: 'from-blue-500 to-blue-700' },
     { icon: Printer, label: 'Impresiones', value: serviciosImpresion.length, color: 'from-purple-500 to-purple-700' },
-    { icon: Video, label: 'Video', value: serviciosVideo.length, color: 'from-orange-500 to-orange-700' },
+    { icon: Video, label: 'Video', value: serviciosVideo.length, color: 'from-secundario-500 to-secundario-700' },
     { icon: Sparkles, label: 'Lectura', value: actividadesLectura.length, color: 'from-green-500 to-green-700' },
-    { icon: Library, label: 'Libros', value: libros.length, color: 'from-amber-500 to-red-600' },
+    { icon: Library, label: 'Libros', value: libros.length, color: 'from-primario-500 to-acento-600' },
   ];
 
   return (

@@ -55,7 +55,7 @@ export function ModuloVideo({ usuarios, servicios, onReload, toastSuccess, toast
     <section className="space-y-6">
       <ModuleHeader title="Sala de Video" icon={Video} color="orange" showForm={showForm} setShowForm={setShowForm} onOpen={scrollToForm} />
       {showForm && (
-        <form ref={formRef} onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-orange-500">
+        <form ref={formRef} onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-secundario-500">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select value={formData.usuario_id} onChange={(e) => setFormData({ ...formData, usuario_id: e.target.value })} required options={[['', 'Seleccionar usuario...'], ...usuarios.map((u) => [u.id, `${u.nombre} (${u.tipo})`])]} />
             <Input required value={formData.proposito} onChange={(e) => setFormData({ ...formData, proposito: e.target.value })} placeholder="Propósito" />

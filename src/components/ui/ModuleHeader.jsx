@@ -3,10 +3,10 @@ import { Plus, X } from 'lucide-react';
 
 export function ModuleHeader({ title, icon: Icon, color, showForm, setShowForm, onOpen }) {
   const map = {
-    amber: 'from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800',
+    amber: 'from-primario-600 to-secundario-700 hover:from-primario-700 hover:to-secundario-800',
     blue: 'from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800',
     green: 'from-green-600 to-green-700 hover:from-green-700 hover:to-green-800',
-    orange: 'from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800',
+    orange: 'from-secundario-600 to-secundario-700 hover:from-secundario-700 hover:to-secundario-800',
     purple: 'from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800',
   };
 

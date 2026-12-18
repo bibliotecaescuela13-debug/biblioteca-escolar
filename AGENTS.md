@@ -32,8 +32,8 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/App.jsx` | Layout, navegación, estado de las tablas y recarga por módulo |
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
-| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `bookLookup.js` (Google Books / Open Library) |
+| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useBiblioteca` (identidad + tema), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
@@ -71,7 +71,9 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 - Componentes en PascalCase con prefijo `Modulo` para pantallas (`ModuloPrestamos`).
 - Notificaciones con `toastSuccess`/`toastError`; confirmaciones con `confirmAction` (no `alert`/`confirm` nativos).
-- Estilos solo con clases Tailwind; paleta cálida (amber/orange/red).
+- Estilos solo con clases Tailwind. Colores de marca con las escalas temáticas `primario-*`, `secundario-*` y `acento-*` (nunca `amber`/`orange` directos): cambian con el tema de cada biblioteca. Los colores con significado (rojo = eliminar/vencido/error, verde = disponible) se escriben directos y no cambian con el tema.
+- Temas: `src/styles/temas.css` se genera con `node scripts/generar-temas.mjs`; no editarlo a mano.
+- Nombre, escuela, dirección y logo salen de `useBiblioteca()`; no escribir textos institucionales fijos.
 - Fechas: columnas `DATE` en formato ISO `YYYY-MM-DD`.
 
 ## Deuda técnica conocida

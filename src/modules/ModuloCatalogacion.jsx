@@ -109,7 +109,7 @@ export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError,
       <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={setShowForm} onOpen={scrollToForm} />
       {showForm && (
         <div ref={formRef} className="space-y-4">
-          <div className="bg-white rounded-2xl shadow-xl p-6 border-l-8 border-orange-400">
+          <div className="bg-white rounded-2xl shadow-xl p-6 border-l-8 border-secundario-400">
             <h3 className="text-xl font-bold text-gray-800 mb-3">Autocompletar desde internet</h3>
             <div className="flex flex-col md:flex-row gap-3">
               <Input value={lookupTerm} onChange={(e) => setLookupTerm(e.target.value)} placeholder="Buscar por ISBN o título..." className="flex-1" />
@@ -117,13 +117,13 @@ export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError,
                 type="button"
                 onClick={runLookup}
                 disabled={lookupLoading}
-                className="bg-gradient-to-r from-amber-600 to-orange-700 text-white font-semibold px-4 py-3 rounded-xl disabled:opacity-60 flex items-center justify-center gap-2"
+                className="bg-gradient-to-r from-primario-600 to-secundario-700 text-white font-semibold px-4 py-3 rounded-xl disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {lookupLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Buscar
               </button>
             </div>
-            {lookupMessage && <p className="text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-3 text-sm font-medium">{lookupMessage}</p>}
+            {lookupMessage && <p className="text-primario-700 bg-primario-50 rounded-lg px-3 py-2 mt-3 text-sm font-medium">{lookupMessage}</p>}
             {lookupResults.length > 0 && (
               <div className="mt-3 space-y-2">
                 {lookupResults.map((book, idx) => (
@@ -131,17 +131,17 @@ export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError,
                     key={`${book.titulo}-${idx}`}
                     type="button"
                     onClick={() => applyLookup(book)}
-                    className="w-full text-left bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg p-3"
+                    className="w-full text-left bg-primario-50 hover:bg-primario-100 border border-primario-200 rounded-lg p-3"
                   >
-                    <p className="font-semibold text-amber-900">{book.titulo}</p>
-                    <p className="text-sm text-amber-700">{book.autor || 'Autor no especificado'} · {book.isbn || 'ISBN sin dato'}</p>
+                    <p className="font-semibold text-primario-900">{book.titulo}</p>
+                    <p className="text-sm text-primario-700">{book.autor || 'Autor no especificado'} · {book.isbn || 'ISBN sin dato'}</p>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <form onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-amber-500">
+          <form onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-primario-500">
             <FormGrid>
               <Input value={formData.titulo} onChange={(e) => setFormData({ ...formData, titulo: e.target.value })} placeholder="Título" required />
               <Input value={formData.autor} onChange={(e) => setFormData({ ...formData, autor: e.target.value })} placeholder="Autor" />
@@ -152,7 +152,7 @@ export function ModuloCatalogacion({ libros, onReload, toastSuccess, toastError,
               <Input value={formData.portada_url} onChange={(e) => setFormData({ ...formData, portada_url: e.target.value })} placeholder="URL de portada" className="md:col-span-2" />
               {formData.portada_url && (
                 <div className="md:col-span-1 flex items-center">
-                  <img src={formData.portada_url} alt="Portada" className="w-20 h-28 object-cover rounded-lg border border-amber-200" />
+                  <img src={formData.portada_url} alt="Portada" className="w-20 h-28 object-cover rounded-lg border border-primario-200" />
                 </div>
               )}
             </FormGrid>

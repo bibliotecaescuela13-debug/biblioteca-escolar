@@ -198,7 +198,7 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [ ] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`.
 - [ ] T6 Página `/` con bibliotecas activas y OPAC por `slug`.
 - [ ] T7 `ModuloSuperAdmin` + `estadisticas_bibliotecas()`.
-- [ ] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS.
+- [x] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS. *(entrega 3a)*
 - [ ] T8b Catalogación con búsqueda en `obras` y edición según R18.
 - [ ] T9 SQL fase 4 (contraer).
 - [ ] T10 Actualizar `PRD.md` (quitar no-objetivo, sumar RF-13–16) y `AGENTS.md` (nueva regla invariante: todo dato lleva `biblioteca_id`).
@@ -213,7 +213,7 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [ ] CA6 Desactivar una biblioteca oculta su OPAC y bloquea escrituras de sus admins.
 - [ ] CA7a Dos bibliotecas catalogan el mismo ISBN → 1 fila en `obras`, 2 en `existencias`; prestar en A no cambia el stock de B.
 - [ ] CA7b Un admin de A no puede editar una obra que B también tiene; el super admin sí.
-- [ ] CA7c Cambiar el tema de una biblioteca a `bosque` cambia los colores sin redeploy; sin `logo_url` se ve el ícono por defecto.
+- [x] CA7c Cambiar el tema de una biblioteca a `bosque` cambia los colores sin redeploy; sin `logo_url` se ve el ícono por defecto.
 - [ ] CA7 `npm test` y `npm run build` sin errores.
 
 ## 5 bis. Notas de implementación — fase 1
@@ -232,6 +232,15 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - Con el frontend actual, el super admin sin membresía de admin entra como visitante; su panel llega en la fase 3.
 - `estadisticas_bibliotecas()` (R14) se adelantó a esta fase: devuelve solo cantidades y solo al super admin.
 - Test de aislación `tests/sql/40-aislacion-fase2.sql`: dos bibliotecas, sus admins y un super admin; cubre CA2, CA3, CA5, CA6 y CA7b. Se verificó que detecta fugas debilitando a propósito una política (falló con "FALLA CA2").
+
+## 5 quater. Notas de implementación — entrega 3a (identidad visual)
+
+- Clases `amber-*` → `primario-*`, `orange-*` → `secundario-*`, `to-red-*` decorativo → `to-acento-*`. El rojo y el verde con significado (eliminar, vencido, sin stock, disponible) no cambian con el tema.
+- Temas generados desde la paleta oficial de Tailwind (`scripts/generar-temas.mjs`): cálido = amber/orange/red (idéntico al original), bosque = emerald/green/teal, océano = sky/blue/indigo, uva = violet/purple/fuchsia. Contraste WCAG verificado para los pares de color que usa la app en los 4 temas.
+- Regresión visual: capturas del build anterior y del nuevo en tema cálido, OPAC y panel admin: **0 píxeles distintos**.
+- La biblioteca se elige con `VITE_BIBLIOTECA_SLUG` (por defecto `mariano-moreno`); en la 3b sale de la URL. Si Supabase no responde se usan los datos de respaldo, nunca queda la app sin nombre.
+- Se corrigió de paso el `@import` de Google Fonts, que estaba después de `@tailwind` (los navegadores ignoran un `@import` que no va al principio).
+- Pendiente para la 3b: el enlace de Facebook de "Recursos y herramientas" es de la Escuela 13; los recursos deberían ser por biblioteca.
 
 ## 6. Riesgos y rollback
 
