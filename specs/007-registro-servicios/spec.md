@@ -31,6 +31,9 @@ Faltan el **grupo** (4° B), la **franja horaria** y las **reservas**, y no hay 
 | Responsable | **Siempre un docente** |
 | Impresión | **Individual**, con **cobro organizado**; mayormente docentes, a veces comunidad |
 | Datos viejos | **Se archivan**; cada año lectivo es un **ejercicio** nuevo |
+| Deuda de docentes | **Con tope** configurable por biblioteca |
+| Impresión sin cargo | La autoriza **el bibliotecario** (rol `admin`) |
+| Horario de servicio (Escuela 13) | **8:00 a 12:00** |
 
 ## 2. Requisitos (EARS)
 
@@ -62,7 +65,8 @@ Faltan el **grupo** (4° B), la **franja horaria** y las **reservas**, y no hay 
 - **R17.** Cada biblioteca deberá definir **tarifas** por tipo de impresión y tipo de usuario, con vigencia; el importe se calcula con la tarifa vigente y queda congelado en el registro.
 - **R18.** Las impresiones de **docentes** deberán poder acumularse en una **cuenta corriente** y saldarse con un pago posterior; las de la **comunidad** deberán cobrarse en el momento.
 - **R19.** El sistema deberá registrar pagos (fecha, usuario, importe, medio: efectivo o transferencia) y mostrar el saldo de cada usuario.
-- **R20.** El sistema deberá permitir impresiones sin cargo (ej.: material institucional), con motivo obligatorio.
+- **R20.** El sistema deberá permitir que un `admin` (bibliotecario/a) registre impresiones sin cargo (ej.: material institucional), con motivo obligatorio.
+- **R20b.** Cada biblioteca deberá definir un **tope de deuda** para docentes. Si una impresión a cuenta corriente haría superar el tope, entonces el sistema deberá rechazarla e informar el saldo actual; el docente puede imprimir pagando en el momento.
 
 ### Consultas
 - **R21.** El sistema deberá mostrar una **agenda semanal** por espacio (franjas × días) con reservas y registros.
@@ -134,6 +138,7 @@ create unique index un_grupo_por_franja on usos (espacio_id, fecha, franja_id) w
 
 - R13 lo impone un **índice único parcial**: dos reservas simultáneas del mismo espacio y franja no pueden pasar ni aunque dos personas aprieten "Guardar" a la vez.
 - R3, R11 y R14 se validan con un trigger `validar_uso()` (año abierto, docente con `tipo = 'docente'`, fecha dentro del año, franja de la biblioteca).
+- R20b: `bibliotecas.tope_deuda_docente numeric(10,2) not null default 0` (0 = sin cuenta corriente); lo valida el trigger `validar_impresion()` en la base, no la pantalla.
 - Impresión: `tarifas (tipo_impresion, tipo_usuario, precio, vigente_desde)`; `impresiones (…, tarifa_id, importe numeric(10,2), sin_cargo boolean, motivo_sin_cargo, pagada boolean)`; `pagos (usuario_id, fecha, importe, medio)`. El saldo es una vista (`security_invoker = true`): impresiones impagas − pagos.
 
 ### 3.2 Archivado (R3, migración de datos viejos)
@@ -158,7 +163,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [ ] T1 SQL: años lectivos, turnos, franjas, espacios, servicios (con restricciones R1, R6).
 - [ ] T2 SQL: grupos, usos, índice único parcial, trigger `validar_uso()`.
 - [ ] T3 SQL: tarifas, impresiones, pagos, vista de saldos.
-- [ ] T4 SQL: archivar tablas viejas; semilla con año 2027, dos turnos y franjas de ejemplo para Mariano Moreno.
+- [ ] T4 SQL: archivar tablas viejas; semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
 - [ ] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
 - [ ] T6 Pantalla Configuración.
 - [ ] T7 Pantalla Grupos con copia del año anterior.
@@ -172,6 +177,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [ ] CA1 Reservar la sala de video para 4° B el jueves en 2ª hora y, en otra pestaña, para 5° A en la misma franja: la segunda falla con mensaje claro.
 - [ ] CA2 Cancelar la primera reserva permite tomar la franja.
 - [ ] CA3 Cerrar 2027 con una deuda de un docente: advierte; tras confirmar, el saldo aparece como inicial en 2028 y no se puede editar nada de 2027.
+- [ ] CA3b Con tope de $5.000 y saldo de $4.800, una impresión a cuenta de $300 se rechaza mostrando el saldo; la misma impresión pagada en el momento se acepta.
 - [ ] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores.
 - [ ] CA5 Una escuela con un solo turno y otra con tres pueden configurarse sin cambios de código.
 - [ ] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
@@ -191,9 +197,14 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 
 ## 7. Preguntas abiertas
 
-1. ¿Un docente puede tener saldo deudor sin límite o hay un tope que bloquea nuevas impresiones?
-2. ¿Quién puede marcar una impresión "sin cargo": cualquier admin o solo el super admin / dirección?
-3. ¿Fechas del ciclo 2027 y horario real de las franjas de la Escuela 13 (para la semilla)?
+Resueltas el 2026-12-18: tope de deuda **sí** (R20b), sin cargo **lo autoriza el bibliotecario** (R20), horario **8:00 a 12:00**.
+
+Pendientes (no bloquean la implementación; se cargan desde Configuración):
+
+1. Monto del tope de deuda (la semilla deja $0 hasta que se defina).
+2. Duración de las franjas entre 8 y 12. La semilla propone 4 módulos de 1 hora (8–9, 9–10, 10–11, 11–12); se ajustan si son módulos de 40 minutos o hay recreos.
+3. Horario del turno tarde (la escuela tiene dos turnos).
+4. Fechas de inicio y fin del ciclo 2027.
 
 ## 8. Estimación
 
