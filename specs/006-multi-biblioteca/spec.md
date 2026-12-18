@@ -50,12 +50,24 @@ Punto de partida (ya en producción):
 - **R14.** El panel de super admin deberá mostrar: ABM de bibliotecas, admins de cada una y totales por biblioteca (libros, préstamos activos, vencidos).
 
 ### Migración
+### Catálogo compartido (modelo FRBR simplificado)
+- **R16.** El sistema deberá separar la **obra** (datos bibliográficos: ISBN, título, autor, editorial, categoría, portada), compartida entre bibliotecas, de la **existencia** (ubicación, cantidad total y disponible), propia de cada biblioteca.
+- **R17.** Cuando un admin cataloga por ISBN o título, el sistema deberá buscar primero en `obras`; si no la encuentra, deberá consultar Google Books y Open Library y crear la obra.
+- **R18.** Cualquier admin deberá poder crear una obra. Si la obra tiene existencias en otra biblioteca, entonces solo un `superadmin` deberá poder editarla.
+- **R19.** El stock, los préstamos y los triggers deberán operar sobre `existencias`, por biblioteca.
+
+### Identidad visual por biblioteca
+- **R20.** El encabezado, el OPAC, el pie de página y las pantallas de carga y acceso deberán mostrar nombre, escuela, dirección, localidad y logo de la biblioteca actual, sin textos institucionales fijos en el código.
+- **R21.** Cada biblioteca deberá tener un `tema` de una lista cerrada (`calido`, `bosque`, `oceano`, `uva`), aplicado con variables CSS; `calido` es la paleta actual y el valor por defecto.
+- **R22.** Si una biblioteca no tiene `logo_url`, entonces el sistema deberá mostrar el ícono por defecto.
+
 - **R15.** Los datos actuales deberán quedar asignados a la biblioteca "Mariano Moreno" sin pérdida y sin cortar el servicio más que el tiempo del deploy.
 
 ### Fuera de alcance
 
 - Préstamos entre bibliotecas (interbibliotecarios).
-- Personalización visual por biblioteca (logo, colores) — posible spec futura.
+- Colores o tipografías libres por biblioteca (solo temas de la lista cerrada, R21).
+- OPAC colectivo ("¿qué escuela tiene este libro?") — queda habilitado por R16, se especifica aparte.
 - Facturación o planes por biblioteca.
 - Que una persona de la comunidad sea "usuario" de varias bibliotecas con la misma ficha (cada biblioteca tiene sus propias fichas).
 
@@ -70,6 +82,9 @@ create table public.bibliotecas (
   nombre text not null,
   escuela text,
   localidad text,
+  direccion text,
+  logo_url text,
+  tema text not null default 'calido' check (tema in ('calido', 'bosque', 'oceano', 'uva')),
   activa boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -88,6 +103,26 @@ create unique index membresias_unica
 ```
 
 `roles` (spec 003) se migra a `membresias` y queda como vista de compatibilidad hasta retirarla.
+
+### 3.1 bis Catálogo: `obras` y `existencias`
+
+```sql
+create table public.obras (
+  id uuid primary key default gen_random_uuid(),
+  isbn text unique,                 -- normalizado sin guiones; NULL para obras sin ISBN
+  titulo text not null,
+  autor text, editorial text, anio_publicacion integer, categoria text,
+  portada_url text, descripcion text,
+  creada_por uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+-- "libros" pasa a ser "existencias": obra_id + biblioteca_id + ubicación + cantidades + estado.
+```
+
+- Migración: por cada fila de `libros` se crea (o reutiliza por ISBN) una obra y la fila queda como existencia con `obra_id`. `libros` se renombra a `existencias` y se deja una vista `libros` (`security_invoker = true`) para no romper el frontend hasta la fase 3.
+- `prestamos.libro_id` pasa a referenciar `existencias` (mismo id: no cambia ningún préstamo).
+- `obras`: lectura pública; insertar cualquier admin; editar según R18 con la función `puede_editar_obra(id)`.
+- `prestamos.libro_titulo` sigue siendo la foto histórica del título.
 
 ### 3.2 Funciones de autorización (`security definer`, `stable`)
 
@@ -133,7 +168,10 @@ Lo mismo para `servicios_*` y `asistencia_lectura`. Los triggers de stock no cam
 - `useAuth` usa `mis_membresias()`; nuevo `useBibliotecaActual()` con selector si hay más de una (R13).
 - `services/tablas.js`: toda lectura filtra `.eq('biblioteca_id', actual)` (por claridad y rendimiento; la seguridad la da RLS) y toda escritura incluye `biblioteca_id`.
 - Nuevo `modules/ModuloSuperAdmin.jsx` (R14) con totales vía una función SQL agregada (`estadisticas_bibliotecas()`), sin acceso a filas personales.
-- El pie de página y los textos hoy fijos ("Biblioteca Mariano Moreno", "Escuela N° 13") salen de la tabla `bibliotecas`.
+- Textos institucionales: hoy fijos en `App.jsx`, `ModuloOPAC.jsx`, `Footer.jsx`, `LoadingScreen.jsx` y `AccessDenied.jsx`; pasan a leerse de `bibliotecas` (R20).
+- Temas (R21): `src/styles/temas.css` define `--color-primario`, `--color-secundario`, `--color-fondo`… por `[data-tema="..."]`; Tailwind los usa con `theme.extend.colors` (`primario: 'rgb(var(--color-primario) / <alpha-value>)'`). Se eligen colores libres solo en código, no en la app, porque Tailwind genera el CSS al compilar y así se garantiza contraste WCAG AA.
+- Catalogación (R17): primero `obras` por ISBN normalizado o título; después las APIs externas, como hoy (`services/bookLookup.js`). El formulario separa "datos de la obra" (solo lectura si R18 no permite editar) de "datos de este ejemplar" (ubicación, cantidad).
+- Vistas nuevas: `/` con tarjetas de bibliotecas activas; `/superadmin` con tabla de bibliotecas, totales y alta con vista previa del tema; selector de biblioteca en el encabezado (R13).
 
 ### 3.6 Super admin y datos personales
 
@@ -153,13 +191,15 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 ## 4. Tareas
 
 - [ ] T1 SQL fase 1 (expandir + rellenar) con consultas de verificación.
+- [ ] T1b SQL fase 1: `obras`, `existencias`, vista `libros` de compatibilidad y deduplicación por ISBN.
 - [ ] T2 SQL fase 2 (políticas, `not null`, FKs compuestas, `default` temporal).
 - [ ] T3 Tests de aislación de RLS (R12): script SQL que simula dos admins con `set local request.jwt.claims` y verifica lecturas y escrituras cruzadas.
 - [ ] T4 Router y `useBibliotecaActual`; `mis_membresias()` en `useAuth`.
 - [ ] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`.
 - [ ] T6 Página `/` con bibliotecas activas y OPAC por `slug`.
 - [ ] T7 `ModuloSuperAdmin` + `estadisticas_bibliotecas()`.
-- [ ] T8 Textos institucionales desde `bibliotecas`.
+- [ ] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS.
+- [ ] T8b Catalogación con búsqueda en `obras` y edición según R18.
 - [ ] T9 SQL fase 4 (contraer).
 - [ ] T10 Actualizar `PRD.md` (quitar no-objetivo, sumar RF-13–16) y `AGENTS.md` (nueva regla invariante: todo dato lleva `biblioteca_id`).
 
@@ -171,6 +211,9 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [ ] CA4 El super admin crea una biblioteca y le asigna un admin; ese admin entra y ve un panel vacío; Mariano Moreno no cambia.
 - [ ] CA5 El super admin ve totales de cada biblioteca pero `select * from usuarios` le devuelve 0 filas.
 - [ ] CA6 Desactivar una biblioteca oculta su OPAC y bloquea escrituras de sus admins.
+- [ ] CA7a Dos bibliotecas catalogan el mismo ISBN → 1 fila en `obras`, 2 en `existencias`; prestar en A no cambia el stock de B.
+- [ ] CA7b Un admin de A no puede editar una obra que B también tiene; el super admin sí.
+- [ ] CA7c Cambiar el tema de una biblioteca a `bosque` cambia los colores sin redeploy; sin `logo_url` se ve el ícono por defecto.
 - [ ] CA7 `npm test` y `npm run build` sin errores.
 
 ## 6. Riesgos y rollback
@@ -192,4 +235,6 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 | SQL fases 1, 2 y 4 + tests de aislación | Mediano |
 | Router, contexto de biblioteca y servicios | Mediano |
 | Panel super admin | Chico |
-| Total | 3–4 PR, uno por fase |
+| Catálogo compartido (`obras` / `existencias`) | Mediano |
+| Identidad visual (textos + temas) | Chico |
+| Total | 4–5 PR |
