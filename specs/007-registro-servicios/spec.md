@@ -101,6 +101,8 @@ create table anios_lectivos (
 );
 create unique index un_anio_abierto on anios_lectivos (biblioteca_id) where estado = 'abierto';  -- R1
 
+create extension if not exists btree_gist;  -- necesaria para el EXCLUDE con uuid
+
 create table franjas_horarias (
   id uuid primary key default gen_random_uuid(),
   biblioteca_id uuid not null,
