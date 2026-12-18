@@ -40,6 +40,9 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
 | `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
 | `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003) |
+| `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
+| `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
+| `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
 
@@ -61,7 +64,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 2. No implementar una spec en estado `Propuesta` sin aprobación humana.
 3. Marcar tareas `[x]` en la spec a medida que se completan; actualizar el estado y la tabla del PRD al cerrar.
 4. Commits en *Conventional Commits* referenciando la spec: `feat(prestamos): … (spec 004)`.
-5. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
+5. Si el cambio toca SQL, correr `tests/sql/run.sh` contra un Postgres local. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
 
 ## Convenciones
 

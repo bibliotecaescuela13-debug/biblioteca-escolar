@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 📝 Propuesta |
+| Estado | 🔨 En curso — fase 1 escrita y probada en local; falta aplicar en Supabase |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
-| PR / commits | — |
+| PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` |
 
 ## 1. Contexto
 
@@ -190,8 +190,8 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 
 ## 4. Tareas
 
-- [ ] T1 SQL fase 1 (expandir + rellenar) con consultas de verificación.
-- [ ] T1b SQL fase 1: `obras`, `existencias`, vista `libros` de compatibilidad y deduplicación por ISBN.
+- [x] T1 SQL fase 1 (expandir + rellenar) con consultas de verificación.
+- [x] T1b SQL fase 1: `obras` + `libros.obra_id` con deduplicación por ISBN normalizado. *(ver nota de implementación: el renombre a `existencias` se posterga)*
 - [ ] T2 SQL fase 2 (políticas, `not null`, FKs compuestas, `default` temporal).
 - [ ] T3 Tests de aislación de RLS (R12): script SQL que simula dos admins con `set local request.jwt.claims` y verifica lecturas y escrituras cruzadas.
 - [ ] T4 Router y `useBibliotecaActual`; `mis_membresias()` en `useAuth`.
@@ -215,6 +215,15 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [ ] CA7b Un admin de A no puede editar una obra que B también tiene; el super admin sí.
 - [ ] CA7c Cambiar el tema de una biblioteca a `bosque` cambia los colores sin redeploy; sin `logo_url` se ve el ícono por defecto.
 - [ ] CA7 `npm test` y `npm run build` sin errores.
+
+## 5 bis. Notas de implementación — fase 1
+
+- **`libros` no se renombra todavía a `existencias`** (desvío de §3.1 bis). Con la tabla intacta, la app actual sigue escribiendo sin vista intermedia y sin riesgo; el renombre va en la fase 4, cuando el frontend ya use `obra_id`.
+- `biblioteca_id` queda nullable con `default biblioteca_por_defecto()` (Mariano Moreno): las inserciones de la app actual se asignan solas. El `default` se quita en la fase 4 (R7).
+- Las obras se crean con el trigger `vincular_obra` (BEFORE INSERT/UPDATE en `libros`), en modo **security invoker**: lo autoriza la política "Admins crean obras", no un dueño que saltee el RLS. Durante la transición la política también acepta `is_library_admin()`, para admins dados de alta solo en `roles`.
+- Los libros sin ISBN no se deduplican (el título solo no identifica una edición). Si dos libros tienen el mismo ISBN y títulos distintos, la obra toma uno de ellos: la consulta de verificación los lista para revisar.
+- `roles` y `is_library_admin()` no cambian: las políticas actuales siguen protegiendo los datos hasta la fase 2.
+- Banco de pruebas local: `tests/sql/run.sh` (Postgres desechable con un stub de Supabase). Verificado: 0 filas sin biblioteca ni obra, idempotencia (dos corridas), stock intacto, flujos de la app actual como admin, otra cuenta sin acceso, anónimo solo ve bibliotecas y obras.
 
 ## 6. Riesgos y rollback
 

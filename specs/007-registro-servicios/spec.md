@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 📝 Propuesta |
+| Estado | ✅ Aprobada (2026-12-18) — se implementa después de la spec 006 |
 | Fecha | 2026-12-18 |
 | Depende de | Spec 006 (todo nace con `biblioteca_id`) |
 | Requisitos PRD | Reemplaza RF-07, RF-08, RF-09; nuevos RF-17 a RF-22 |
