@@ -26,3 +26,8 @@ $P -f tests/sql/40-aislacion-fase2.sql
 $P -f supabase-migration-006-fase3-recursos.sql
 $P -f supabase-migration-006-fase3-recursos.sql   # idempotencia
 $P -tAc "select case when jsonb_array_length(recursos) = 3 then 'OK fase3: 3 recursos' else 'FALLA fase3' end from bibliotecas where slug = 'mariano-moreno'"
+
+# Fase 3c: funciones del panel de super admin.
+$P -f supabase-migration-006-fase3c-superadmin.sql
+$P -f supabase-migration-006-fase3c-superadmin.sql   # idempotencia
+$P -f tests/sql/50-superadmin-fase3c.sql

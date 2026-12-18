@@ -29,7 +29,7 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const { authLoading, session, membresias } = useAuth({ onError: toastError });
   const { biblioteca, estado } = useBiblioteca(slug);
   const bibliotecaId = biblioteca?.id ?? null;
-  const { esAdmin: isAdmin, esEstudiante: isStudent, otrasQueAdministra } = permisosEn(membresias, bibliotecaId);
+  const { esAdmin: isAdmin, esEstudiante: isStudent, esSuperadmin, otrasQueAdministra } = permisosEn(membresias, bibliotecaId);
 
   useEffect(() => {
     if (estado === 'lista' || estado === 'sin_conexion') loadPublicData();
@@ -137,6 +137,11 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
                   <option key={m.biblioteca_id} value={m.slug} className="text-gray-800">{m.nombre}</option>
                 ))}
               </select>
+            )}
+            {esSuperadmin && (
+              <button onClick={() => navegar('/superadmin')} className="text-sm bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg font-semibold transition-all">
+                Super admin
+              </button>
             )}
             <button
               onClick={() => setActiveModule('opac')}

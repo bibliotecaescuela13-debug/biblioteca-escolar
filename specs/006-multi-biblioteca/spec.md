@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); entregas 3a y 3b listas; sigue 3c (super admin) |
+| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); entregas 3a, 3b y 3c listas; sigue T8b (catalogación con `obras`) |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
 | PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` · Fase 2: `supabase-migration-006-fase2-politicas.sql` |
@@ -197,7 +197,7 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [x] T4 Router (`useRuta`, `lib/rutas.js`) y `useBiblioteca(slug)`; `mis_membresias()` en `useAuth`. *(entrega 3b)*
 - [x] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`. *(entrega 3b)*
 - [x] T6 Página `/` con bibliotecas activas y OPAC por `slug`. *(entrega 3b)*
-- [ ] T7 `ModuloSuperAdmin` + `estadisticas_bibliotecas()`.
+- [x] T7 Panel `/superadmin` (`PaginaSuperAdmin`) + `estadisticas_bibliotecas()`. *(entrega 3c)*
 - [x] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS. *(entrega 3a)*
 - [ ] T8b Catalogación con búsqueda en `obras` y edición según R18.
 - [ ] T9 SQL fase 4 (contraer).
@@ -250,6 +250,14 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - Lecturas: todas con `.eq('biblioteca_id', id)` además del RLS (un admin de dos bibliotecas vería las dos). Altas: `conBiblioteca(filas, id)`; el default de la columna sigue como red hasta la fase 4.
 - Recursos del OPAC por biblioteca: `supabase-migration-006-fase3-recursos.sql` (columna `bibliotecas.recursos jsonb`). El frontend descarta recursos sin título o con URL que no sea http(s).
 - Login: `redirectTo` vuelve a la misma `/b/:slug`.
+
+## 5 sexies. Notas de implementación — entrega 3c (super admin)
+
+- Ruta `/superadmin`: tarjetas por biblioteca (también inactivas) con totales de `estadisticas_bibliotecas()`, alta/edición con vista previa del tema y gestión de admins/estudiantes.
+- `supabase-migration-006-fase3c-superadmin.sql`: `miembros_de_bibliotecas()` (emails de los miembros, solo super admin) y `asignar_membresia(email, biblioteca, rol)`. Las dos son `security definer` porque leen `auth.users`, que el cliente no puede leer; ambas verifican `es_superadmin()`.
+- Asignar por email exige que la persona haya iniciado sesión con Google una vez (si no, no existe en `auth.users`): el error lo explica.
+- No se puede asignar `superadmin` desde la app (solo por SQL), ni se listan super admins: evita quitarse el acceso por error.
+- Test: `tests/sql/50-superadmin-fase3c.sql` (super admin asigna, re-asigna sin duplicar, rechaza email inexistente y rol superadmin; un admin común no ve miembros, no asigna, no crea bibliotecas).
 
 ## 6. Riesgos y rollback
 
