@@ -29,7 +29,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 
 ### No-objetivos
 
-- Multi-escuela / multi-tenant.
+- Multi-escuela / multi-tenant. *(en revisión: ver spec 006 — Multi-biblioteca)*
 - Pagos en línea por impresiones.
 - App móvil nativa.
 
