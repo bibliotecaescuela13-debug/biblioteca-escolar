@@ -1,0 +1,145 @@
+/* Generado por scripts/generar-temas.mjs — no editar a mano. */
+
+:root, [data-tema="calido"] {
+  --primario-50: 255 251 235;
+  --primario-100: 254 243 199;
+  --primario-200: 253 230 138;
+  --primario-300: 252 211 77;
+  --primario-400: 251 191 36;
+  --primario-500: 245 158 11;
+  --primario-600: 217 119 6;
+  --primario-700: 180 83 9;
+  --primario-800: 146 64 14;
+  --primario-900: 120 53 15;
+  --primario-950: 69 26 3;
+  --secundario-50: 255 247 237;
+  --secundario-100: 255 237 213;
+  --secundario-200: 254 215 170;
+  --secundario-300: 253 186 116;
+  --secundario-400: 251 146 60;
+  --secundario-500: 249 115 22;
+  --secundario-600: 234 88 12;
+  --secundario-700: 194 65 12;
+  --secundario-800: 154 52 18;
+  --secundario-900: 124 45 18;
+  --secundario-950: 67 20 7;
+  --acento-50: 254 242 242;
+  --acento-100: 254 226 226;
+  --acento-200: 254 202 202;
+  --acento-300: 252 165 165;
+  --acento-400: 248 113 113;
+  --acento-500: 239 68 68;
+  --acento-600: 220 38 38;
+  --acento-700: 185 28 28;
+  --acento-800: 153 27 27;
+  --acento-900: 127 29 29;
+  --acento-950: 69 10 10;
+}
+
+[data-tema="bosque"] {
+  --primario-50: 236 253 245;
+  --primario-100: 209 250 229;
+  --primario-200: 167 243 208;
+  --primario-300: 110 231 183;
+  --primario-400: 52 211 153;
+  --primario-500: 16 185 129;
+  --primario-600: 5 150 105;
+  --primario-700: 4 120 87;
+  --primario-800: 6 95 70;
+  --primario-900: 6 78 59;
+  --primario-950: 2 44 34;
+  --secundario-50: 240 253 244;
+  --secundario-100: 220 252 231;
+  --secundario-200: 187 247 208;
+  --secundario-300: 134 239 172;
+  --secundario-400: 74 222 128;
+  --secundario-500: 34 197 94;
+  --secundario-600: 22 163 74;
+  --secundario-700: 21 128 61;
+  --secundario-800: 22 101 52;
+  --secundario-900: 20 83 45;
+  --secundario-950: 5 46 22;
+  --acento-50: 240 253 250;
+  --acento-100: 204 251 241;
+  --acento-200: 153 246 228;
+  --acento-300: 94 234 212;
+  --acento-400: 45 212 191;
+  --acento-500: 20 184 166;
+  --acento-600: 13 148 136;
+  --acento-700: 15 118 110;
+  --acento-800: 17 94 89;
+  --acento-900: 19 78 74;
+  --acento-950: 4 47 46;
+}
+
+[data-tema="oceano"] {
+  --primario-50: 240 249 255;
+  --primario-100: 224 242 254;
+  --primario-200: 186 230 253;
+  --primario-300: 125 211 252;
+  --primario-400: 56 189 248;
+  --primario-500: 14 165 233;
+  --primario-600: 2 132 199;
+  --primario-700: 3 105 161;
+  --primario-800: 7 89 133;
+  --primario-900: 12 74 110;
+  --primario-950: 8 47 73;
+  --secundario-50: 239 246 255;
+  --secundario-100: 219 234 254;
+  --secundario-200: 191 219 254;
+  --secundario-300: 147 197 253;
+  --secundario-400: 96 165 250;
+  --secundario-500: 59 130 246;
+  --secundario-600: 37 99 235;
+  --secundario-700: 29 78 216;
+  --secundario-800: 30 64 175;
+  --secundario-900: 30 58 138;
+  --secundario-950: 23 37 84;
+  --acento-50: 238 242 255;
+  --acento-100: 224 231 255;
+  --acento-200: 199 210 254;
+  --acento-300: 165 180 252;
+  --acento-400: 129 140 248;
+  --acento-500: 99 102 241;
+  --acento-600: 79 70 229;
+  --acento-700: 67 56 202;
+  --acento-800: 55 48 163;
+  --acento-900: 49 46 129;
+  --acento-950: 30 27 75;
+}
+
+[data-tema="uva"] {
+  --primario-50: 245 243 255;
+  --primario-100: 237 233 254;
+  --primario-200: 221 214 254;
+  --primario-300: 196 181 253;
+  --primario-400: 167 139 250;
+  --primario-500: 139 92 246;
+  --primario-600: 124 58 237;
+  --primario-700: 109 40 217;
+  --primario-800: 91 33 182;
+  --primario-900: 76 29 149;
+  --primario-950: 46 16 101;
+  --secundario-50: 250 245 255;
+  --secundario-100: 243 232 255;
+  --secundario-200: 233 213 255;
+  --secundario-300: 216 180 254;
+  --secundario-400: 192 132 252;
+  --secundario-500: 168 85 247;
+  --secundario-600: 147 51 234;
+  --secundario-700: 126 34 206;
+  --secundario-800: 107 33 168;
+  --secundario-900: 88 28 135;
+  --secundario-950: 59 7 100;
+  --acento-50: 253 244 255;
+  --acento-100: 250 232 255;
+  --acento-200: 245 208 254;
+  --acento-300: 240 171 252;
+  --acento-400: 232 121 249;
+  --acento-500: 217 70 239;
+  --acento-600: 192 38 211;
+  --acento-700: 162 28 175;
+  --acento-800: 134 25 143;
+  --acento-900: 112 26 117;
+  --acento-950: 74 4 78;
+}

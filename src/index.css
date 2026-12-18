@@ -1,13 +1,15 @@
+/* Fuentes personalizadas (los @import deben ir antes que cualquier otra regla) */
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap');
+@import './styles/temas.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Fuentes personalizadas para diseño escolar cálido */
-@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@400;500;600;700&display=swap');
 
 body {
   font-family: 'Work Sans', sans-serif;
-  background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+  background: linear-gradient(135deg, rgb(var(--primario-100)) 0%, rgb(var(--secundario-200)) 100%);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -52,7 +54,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #fef3c7;
+  background: rgb(var(--primario-100));
 }
 
 ::-webkit-scrollbar-thumb {

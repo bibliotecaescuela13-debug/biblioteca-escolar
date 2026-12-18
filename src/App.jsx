@@ -6,6 +6,8 @@ import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components
 import { cargarTablas, TABLAS_ADMIN, TABLAS_AFECTADAS } from './services/tablas';
 import { useAuth } from './hooks/useAuth';
 import { useFeedback } from './hooks/useFeedback';
+import { useBiblioteca } from './hooks/useBiblioteca';
+import { ubicacionCompleta } from './services/biblioteca';
 import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura } from './modules';
 
 export default function App() {
@@ -21,6 +23,7 @@ export default function App() {
 
   const { toasts, confirmState, toastSuccess, toastError, confirmAction, resolveConfirm } = useFeedback();
   const { authLoading, session, isAdmin, isStudent } = useAuth({ onError: toastError });
+  const biblioteca = useBiblioteca({ onError: toastError });
 
   useEffect(() => {
     loadPublicData();
@@ -96,20 +99,24 @@ export default function App() {
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
   ];
 
-  if (loading || authLoading) return <LoadingScreen />;
+  if (loading || authLoading) return <LoadingScreen nombre={biblioteca.nombre} />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 flex flex-col">
-      <header className="bg-gradient-to-r from-amber-800 via-orange-800 to-red-800 text-white shadow-2xl sticky top-0 z-50">
+    <div className="min-h-screen bg-gradient-to-br from-primario-50 via-secundario-50 to-acento-50 flex flex-col">
+      <header className="bg-gradient-to-r from-primario-800 via-secundario-800 to-acento-800 text-white shadow-2xl sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="bg-amber-100 p-2.5 rounded-xl rotate-3 shadow-lg">
-              <BookOpen className="w-7 h-7 text-amber-900" />
-            </div>
+            {biblioteca.logo_url ? (
+              <img src={biblioteca.logo_url} alt={`Logo de ${biblioteca.nombre}`} className="w-12 h-12 rounded-xl object-contain bg-white p-1 shadow-lg" />
+            ) : (
+              <div className="bg-primario-100 p-2.5 rounded-xl rotate-3 shadow-lg">
+                <BookOpen className="w-7 h-7 text-primario-900" />
+              </div>
+            )}
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Biblioteca Mariano Moreno</h1>
-              <p className="text-amber-100 text-sm sm:text-base font-semibold">Escuela N° 13 "Blanco Encalada"</p>
-              <p className="text-amber-200 text-xs sm:text-sm">Eva Perón 651, General Ramírez, Entre Ríos</p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{biblioteca.nombre}</h1>
+              {biblioteca.escuela && <p className="text-primario-100 text-sm sm:text-base font-semibold">{biblioteca.escuela}</p>}
+              {ubicacionCompleta(biblioteca) && <p className="text-primario-200 text-xs sm:text-sm">{ubicacionCompleta(biblioteca)}</p>}
             </div>
           </div>
 
@@ -152,12 +159,12 @@ export default function App() {
 
       {session && !isAdmin && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 w-full">
-          <AccessDenied onLogout={logout} />
+          <AccessDenied onLogout={logout} nombreBiblioteca={biblioteca.nombre} />
         </div>
       )}
 
       {isAdmin && (
-        <nav className="bg-white shadow-lg border-b-4 border-amber-400 sticky top-[96px] z-40">
+        <nav className="bg-white shadow-lg border-b-4 border-primario-400 sticky top-[96px] z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex gap-1 py-2 overflow-x-auto">
               {adminNavItems.map(({ id, label, icon: Icon }) => (
@@ -166,8 +173,8 @@ export default function App() {
                   onClick={() => setActiveModule(id)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all font-semibold whitespace-nowrap ${
                     activeModule === id
-                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg transform scale-105'
-                      : 'text-gray-600 hover:bg-amber-100 hover:text-amber-900'
+                      ? 'bg-gradient-to-r from-primario-500 to-secundario-500 text-white shadow-lg transform scale-105'
+                      : 'text-gray-600 hover:bg-primario-100 hover:text-primario-900'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -180,7 +187,7 @@ export default function App() {
       )}
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 w-full flex-1">
-        {activeModule === 'opac' && <ModuloOPAC libros={libros} />}
+        {activeModule === 'opac' && <ModuloOPAC libros={libros} biblioteca={biblioteca} />}
 
         {isAdmin && activeModule === 'dashboard' && (
           <Dashboard
@@ -258,13 +265,13 @@ export default function App() {
         )}
 
         {isStudent && !isAdmin && (
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-amber-400 text-amber-900">
-            Próximamente: vista de estudiante con préstamos y deudas personales para la Biblioteca Mariano Moreno.
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-primario-400 text-primario-900">
+            Próximamente: vista de estudiante con préstamos y deudas personales para {biblioteca.nombre}.
           </div>
         )}
       </main>
 
-      <Footer />
+      <Footer biblioteca={biblioteca} />
       <ConfirmModal state={confirmState} onResolve={resolveConfirm} />
       <ToastViewport toasts={toasts} />
     </div>

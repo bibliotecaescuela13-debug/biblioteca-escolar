@@ -32,14 +32,18 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/App.jsx` | Layout, navegación, estado de las tablas y recarga por módulo |
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
-| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `bookLookup.js` (Google Books / Open Library) |
+| `src/hooks/` | `useAuth` (sesión + rol vía `mi_rol()`), `useBiblioteca` (identidad + tema), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
 | `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
 | `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003) |
+| `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
+| `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
+| `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
+| `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
 
@@ -61,13 +65,15 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 2. No implementar una spec en estado `Propuesta` sin aprobación humana.
 3. Marcar tareas `[x]` en la spec a medida que se completan; actualizar el estado y la tabla del PRD al cerrar.
 4. Commits en *Conventional Commits* referenciando la spec: `feat(prestamos): … (spec 004)`.
-5. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
+5. Si el cambio toca SQL, correr `tests/sql/run.sh` contra un Postgres local. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
 
 ## Convenciones
 
 - Componentes en PascalCase con prefijo `Modulo` para pantallas (`ModuloPrestamos`).
 - Notificaciones con `toastSuccess`/`toastError`; confirmaciones con `confirmAction` (no `alert`/`confirm` nativos).
-- Estilos solo con clases Tailwind; paleta cálida (amber/orange/red).
+- Estilos solo con clases Tailwind. Colores de marca con las escalas temáticas `primario-*`, `secundario-*` y `acento-*` (nunca `amber`/`orange` directos): cambian con el tema de cada biblioteca. Los colores con significado (rojo = eliminar/vencido/error, verde = disponible) se escriben directos y no cambian con el tema.
+- Temas: `src/styles/temas.css` se genera con `node scripts/generar-temas.mjs`; no editarlo a mano.
+- Nombre, escuela, dirección y logo salen de `useBiblioteca()`; no escribir textos institucionales fijos.
 - Fechas: columnas `DATE` en formato ISO `YYYY-MM-DD`.
 
 ## Deuda técnica conocida
