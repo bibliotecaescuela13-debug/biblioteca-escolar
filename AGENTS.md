@@ -42,6 +42,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003) |
 | `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
 | `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
+| `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)

@@ -18,3 +18,8 @@ $P -f supabase-migration-006-fase1-expandir.sql 2>&1 | grep -v NOTICE || true
 $P -f supabase-migration-006-fase1-expandir.sql 2>&1 | grep -v NOTICE || true   # idempotencia
 $P -f tests/sql/20-verificar-fase1.sql
 psql -q -d $DB -f tests/sql/30-flujos-app.sql   # el ERROR de RLS en "OTRA CUENTA" es esperado
+
+# Fase 2: políticas por biblioteca + test de aislación (se detiene ante la primera FALLA).
+$P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true
+$P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+$P -f tests/sql/40-aislacion-fase2.sql

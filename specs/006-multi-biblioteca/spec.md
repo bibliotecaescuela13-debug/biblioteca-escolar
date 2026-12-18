@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fase 1 aplicada en producción (2026-12-18, 77 obras); sigue la fase 2 |
+| Estado | 🔨 En curso — fase 1 aplicada en producción (2026-12-18, 77 obras); fase 2 escrita y probada en local |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
-| PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` |
+| PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` · Fase 2: `supabase-migration-006-fase2-politicas.sql` |
 
 ## 1. Contexto
 
@@ -192,8 +192,8 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 
 - [x] T1 SQL fase 1 (expandir + rellenar) con consultas de verificación.
 - [x] T1b SQL fase 1: `obras` + `libros.obra_id` con deduplicación por ISBN normalizado. *(ver nota de implementación: el renombre a `existencias` se posterga)*
-- [ ] T2 SQL fase 2 (políticas, `not null`, FKs compuestas, `default` temporal).
-- [ ] T3 Tests de aislación de RLS (R12): script SQL que simula dos admins con `set local request.jwt.claims` y verifica lecturas y escrituras cruzadas.
+- [x] T2 SQL fase 2 (políticas, `not null`, FKs compuestas, `default` temporal).
+- [x] T3 Tests de aislación de RLS (R12): script SQL que simula dos admins con `set local request.jwt.claims` y verifica lecturas y escrituras cruzadas.
 - [ ] T4 Router y `useBibliotecaActual`; `mis_membresias()` en `useAuth`.
 - [ ] T5 `services/tablas.js` y escrituras de los módulos con `biblioteca_id`.
 - [ ] T6 Página `/` con bibliotecas activas y OPAC por `slug`.
@@ -225,6 +225,13 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - `roles` y `is_library_admin()` no cambian: las políticas actuales siguen protegiendo los datos hasta la fase 2.
 - **Saneamiento de stock (paso 0, agregado tras el primer intento en producción).** La migración falló con `libros_disponibilidad_valida`: había libros con `cantidad_disponible > cantidad_total` anteriores a la spec 001 (el constraint es `NOT VALID`, así que existen pero no admiten updates). El paso 0 recalcula total y disponible desde los préstamos no devueltos, registra cada cambio en `correcciones_stock_006` y valida el constraint para todas las filas (cierra la deuda de la spec 001). La transacción fallida no había aplicado nada.
 - Banco de pruebas local: `tests/sql/run.sh` (Postgres desechable con un stub de Supabase). Verificado: 0 filas sin biblioteca ni obra, idempotencia (dos corridas), stock intacto, flujos de la app actual como admin, otra cuenta sin acceso, anónimo solo ve bibliotecas y obras.
+
+## 5 ter. Notas de implementación — fase 2
+
+- `membresias` pasa a ser la única fuente de roles: `is_library_admin()` y `mi_rol()` se redefinen sobre ella, así el frontend actual sigue funcionando sin cambios. La tabla `roles` queda sin uso (se borra en la fase 4). **Desde la fase 2, los admins se suman en `membresias`.**
+- Con el frontend actual, el super admin sin membresía de admin entra como visitante; su panel llega en la fase 3.
+- `estadisticas_bibliotecas()` (R14) se adelantó a esta fase: devuelve solo cantidades y solo al super admin.
+- Test de aislación `tests/sql/40-aislacion-fase2.sql`: dos bibliotecas, sus admins y un super admin; cubre CA2, CA3, CA5, CA6 y CA7b. Se verificó que detecta fugas debilitando a propósito una política (falló con "FALLA CA2").
 
 ## 6. Riesgos y rollback
 
