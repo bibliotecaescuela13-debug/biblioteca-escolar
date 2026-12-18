@@ -223,6 +223,7 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - Las obras se crean con el trigger `vincular_obra` (BEFORE INSERT/UPDATE en `libros`), en modo **security invoker**: lo autoriza la política "Admins crean obras", no un dueño que saltee el RLS. Durante la transición la política también acepta `is_library_admin()`, para admins dados de alta solo en `roles`.
 - Los libros sin ISBN no se deduplican (el título solo no identifica una edición). Si dos libros tienen el mismo ISBN y títulos distintos, la obra toma uno de ellos: la consulta de verificación los lista para revisar.
 - `roles` y `is_library_admin()` no cambian: las políticas actuales siguen protegiendo los datos hasta la fase 2.
+- **Saneamiento de stock (paso 0, agregado tras el primer intento en producción).** La migración falló con `libros_disponibilidad_valida`: había libros con `cantidad_disponible > cantidad_total` anteriores a la spec 001 (el constraint es `NOT VALID`, así que existen pero no admiten updates). El paso 0 recalcula total y disponible desde los préstamos no devueltos, registra cada cambio en `correcciones_stock_006` y valida el constraint para todas las filas (cierra la deuda de la spec 001). La transacción fallida no había aplicado nada.
 - Banco de pruebas local: `tests/sql/run.sh` (Postgres desechable con un stub de Supabase). Verificado: 0 filas sin biblioteca ni obra, idempotencia (dos corridas), stock intacto, flujos de la app actual como admin, otra cuenta sin acceso, anónimo solo ve bibliotecas y obras.
 
 ## 6. Riesgos y rollback

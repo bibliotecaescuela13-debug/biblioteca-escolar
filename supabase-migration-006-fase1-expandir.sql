@@ -22,6 +22,83 @@
 begin;
 
 ------------------------------------------------------------------------------------------
+-- 0. Sanear el stock heredado
+------------------------------------------------------------------------------------------
+-- El constraint libros_disponibilidad_valida (spec 001) se creó NOT VALID: las filas viejas
+-- con disponible > total o < 0 siguen existiendo y CUALQUIER update sobre ellas falla
+-- (incluido el relleno de biblioteca_id de esta migración). Se recalcula el stock desde
+-- la fuente de verdad, los préstamos no devueltos:
+--   total      = el mayor entre el total cargado y los préstamos activos
+--   disponible = total - préstamos activos
+-- Cada corrección queda registrada en correcciones_stock_006 (antes / después).
+
+create table if not exists public.correcciones_stock_006 (
+  libro_id uuid primary key,
+  titulo text,
+  total_antes integer,
+  disponible_antes integer,
+  prestamos_activos integer,
+  total_despues integer,
+  disponible_despues integer,
+  corregido_en timestamptz not null default now()
+);
+
+alter table public.correcciones_stock_006 enable row level security;
+
+drop policy if exists "Admin lee correcciones de stock" on public.correcciones_stock_006;
+create policy "Admin lee correcciones de stock"
+on public.correcciones_stock_006 for select
+to authenticated
+using (public.is_library_admin());
+
+with calculo as (
+  select
+    l.id,
+    l.titulo,
+    l.cantidad_total,
+    l.cantidad_disponible,
+    count(p.id) filter (where coalesce(p.estado, 'activo') <> 'devuelto')::integer as activos
+  from public.libros l
+  left join public.prestamos p on p.libro_id = l.id
+  group by l.id
+),
+esperado as (
+  select *,
+    greatest(coalesce(cantidad_total, 0), activos) as total_ok,
+    greatest(coalesce(cantidad_total, 0), activos) - activos as disponible_ok
+  from calculo
+)
+insert into public.correcciones_stock_006
+  (libro_id, titulo, total_antes, disponible_antes, prestamos_activos, total_despues, disponible_despues)
+select id, titulo, cantidad_total, cantidad_disponible, activos, total_ok, disponible_ok
+from esperado
+where cantidad_total is distinct from total_ok
+   or cantidad_disponible is distinct from disponible_ok
+on conflict (libro_id) do nothing;
+
+-- El trigger de ajuste por total recalcularía el disponible con los valores viejos
+-- (incorrectos): se apaga solo durante esta corrección.
+alter table public.libros disable trigger trigger_ajustar_disponibilidad_por_total;
+
+update public.libros l
+set cantidad_total = c.total_despues,
+    cantidad_disponible = c.disponible_despues,
+    estado = case
+      when l.estado in ('mantenimiento', 'perdido') then l.estado
+      when c.disponible_despues > 0 then 'disponible'
+      else 'prestado'
+    end
+from public.correcciones_stock_006 c
+where c.libro_id = l.id
+  and (l.cantidad_total is distinct from c.total_despues
+       or l.cantidad_disponible is distinct from c.disponible_despues);
+
+alter table public.libros enable trigger trigger_ajustar_disponibilidad_por_total;
+
+-- Con los datos sanos, el constraint pasa a validar TODAS las filas (deuda de la spec 001).
+alter table public.libros validate constraint libros_disponibilidad_valida;
+
+------------------------------------------------------------------------------------------
 -- 1. Bibliotecas
 ------------------------------------------------------------------------------------------
 

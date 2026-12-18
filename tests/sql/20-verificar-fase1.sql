@@ -9,3 +9,5 @@ union all select 'libros sin obra', count(*) filter (where obra_id is null) from
 select (select count(*) from libros) libros, (select count(*) from obras) obras, (select count(*) from bibliotecas) bibliotecas;
 select rol, count(*) from membresias group by rol;
 select titulo, cantidad_disponible, estado from libros order by titulo;
+select titulo, total_antes, disponible_antes, prestamos_activos, total_despues, disponible_despues from correcciones_stock_006 order by titulo;
+select convalidated as constraint_validado from pg_constraint where conname = 'libros_disponibilidad_valida';
