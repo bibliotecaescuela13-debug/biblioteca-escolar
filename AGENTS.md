@@ -29,12 +29,12 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 | Ruta | Contenido |
 |---|---|
-| `src/App.jsx` | Ruteador: `/` → `PaginaInicio`, `/b/:slug` → `AppBiblioteca`, resto → 404 (`src/pages/`) |
+| `src/App.jsx` | Ruteador: `/` → `PaginaInicio`, `/b/:slug` → `AppBiblioteca`, `/superadmin` → `PaginaSuperAdmin`, resto → 404 (`src/pages/`) |
 | `src/AppBiblioteca.jsx` | Layout de una biblioteca, navegación, estado de las tablas y recarga por módulo |
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
 | `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `bookLookup.js` (Google Books / Open Library) |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
@@ -46,6 +46,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
 | `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
 | `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
+| `supabase-migration-006-fase3c-superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)

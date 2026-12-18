@@ -22,4 +22,8 @@ describe('parsearRuta (spec 006 R11)', () => {
   it('rutaBiblioteca arma la URL', () => {
     expect(rutaBiblioteca('mariano-moreno')).toBe('/b/mariano-moreno');
   });
+  it('reconoce el panel de super admin', () => {
+    expect(parsearRuta('/superadmin')).toEqual({ tipo: 'superadmin' });
+    expect(parsearRuta('/superadmin/x')).toEqual({ tipo: 'no_encontrada' });
+  });
 });

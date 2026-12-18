@@ -37,5 +37,5 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 | 003 | [Roles en base de datos](003-roles-en-base-de-datos/spec.md) | 🧪 SQL aplicado, falta deploy | — |
 | 004 | [Modularización del frontend](004-modularizacion-frontend/spec.md) | 🟡 Parcial (falta `useCrud`) | Media |
 | 005 | [Migraciones versionadas y CI](005-migraciones-y-ci/spec.md) | 📝 Propuesta | Media |
-| 006 | [Multi-biblioteca con super admin](006-multi-biblioteca/spec.md) | 🔨 En curso (3b lista; sigue 3c) | Alta |
+| 006 | [Multi-biblioteca con super admin](006-multi-biblioteca/spec.md) | 🔨 En curso (3c lista; sigue T8b) | Alta |
 | 007 | [Registro y reserva estandarizados de servicios](007-registro-servicios/spec.md) | ✅ Aprobada | Alta (antes de marzo 2027) |
