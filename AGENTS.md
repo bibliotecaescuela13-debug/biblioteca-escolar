@@ -12,7 +12,7 @@ Producto y requisitos: [`PRD.md`](PRD.md). Cambios: [`specs/`](specs/README.md).
 
 - React 18 + Vite 5 + Tailwind 3 + `lucide-react` (JavaScript, sin TypeScript).
 - Supabase: PostgreSQL + Auth (Google OAuth) + RLS. **No hay backend propio.**
-- Deploy estático (Netlify, `netlify.toml`; fallback SPA a `index.html`).
+- Deploy estático en Vercel (`vercel.json`; fallback SPA a `index.html`). `netlify.toml` queda como alternativa.
 
 ## Comandos
 
