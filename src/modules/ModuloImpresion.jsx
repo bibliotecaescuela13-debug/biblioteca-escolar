@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hoyIso } from '../lib/fechas';
 import { Printer } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
@@ -23,7 +24,7 @@ export function ModuloImpresion({ bibliotecaId, usuarios, servicios, onReload, t
       tipo_impresion: formData.tipo_impresion,
       costo: formData.costo || null,
       detalles: formData.detalles || null,
-      fecha: new Date().toISOString().split('T')[0],
+      fecha: hoyIso(),
       hora: new Date().toTimeString().split(' ')[0],
     };
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hoyIso } from '../lib/fechas';
 import { Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
@@ -6,7 +7,7 @@ import { ActionButtons, ModuleHeader, SimpleTable, Input, Select, SubmitButton }
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
 export function ModuloLectura({ bibliotecaId, actividades, onReload, toastSuccess, toastError, confirmAction }) {
-  const empty = { nombre_actividad: '', tipo: 'taller', descripcion: '', fecha: new Date().toISOString().split('T')[0], participantes: '', responsable: '' };
+  const empty = { nombre_actividad: '', tipo: 'taller', descripcion: '', fecha: hoyIso(), participantes: '', responsable: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [formData, setFormData] = useState(empty);
@@ -26,7 +27,7 @@ export function ModuloLectura({ bibliotecaId, actividades, onReload, toastSucces
 
   const edit = (row) => {
     setEditId(row.id);
-    setFormData({ nombre_actividad: row.nombre_actividad || '', tipo: row.tipo || 'taller', descripcion: row.descripcion || '', fecha: row.fecha || new Date().toISOString().split('T')[0], participantes: row.participantes || '', responsable: row.responsable || '' });
+    setFormData({ nombre_actividad: row.nombre_actividad || '', tipo: row.tipo || 'taller', descripcion: row.descripcion || '', fecha: row.fecha || hoyIso(), participantes: row.participantes || '', responsable: row.responsable || '' });
     setShowForm(true);
     setTimeout(scrollToForm, 20);
   };

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — esquema (fases 1 y 2) aplicado; Configuración y Grupos listas; siguen Agenda e Impresión |
+| Estado | 🔨 En curso — esquema (fases 1 y 2) aplicado; Configuración, Grupos y Agenda listas; siguen Impresión y Dashboard |
 | Fecha | 2026-12-18 |
 | Depende de | Spec 006 (todo nace con `biblioteca_id`) |
 | Requisitos PRD | Reemplaza RF-07, RF-08, RF-09; nuevos RF-17 a RF-22 |
@@ -167,15 +167,15 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
 - [x] T6 Pantalla Configuración. *(año lectivo, turnos y franjas, espacios, servicios, precios y tope)*
 - [x] T7 Pantalla Grupos con copia del año anterior. *(grado +1, nombre recalculado si era automático, sin docentes, se destildan los que egresan)*
-- [ ] T8 Agenda semanal.
+- [x] T8 Agenda semanal. *(por espacio, lunes a viernes; franjas libres como atajos + otro horario; pendiente de confirmar, realizado, no vino, cancelar)*
 - [ ] T9 Impresión con cobro y cuenta corriente.
 - [ ] T10 Dashboard por año lectivo y exportaciones.
 - [ ] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
 
 ## 5. Criterios de aceptación
 
-- [ ] CA1 Reservar la sala de video para 4° B el jueves en 2ª hora y, en otra pestaña, para 5° A en la misma franja: la segunda falla con mensaje claro.
-- [ ] CA2 Cancelar la primera reserva permite tomar la franja.
+- [x] CA1 Reservar la sala de video para 4° B el jueves en 2ª hora y, en otra pestaña, para 5° A en la misma franja: la segunda falla con mensaje claro.
+- [x] CA2 Cancelar la primera reserva permite tomar la franja.
 - [ ] CA3 Cerrar 2027 con una deuda de un docente: advierte; tras confirmar, el saldo aparece como inicial en 2028 y no se puede editar nada de 2027.
 - [ ] CA3b Con tope de $5.000 y saldo de $4.800, una impresión a cuenta de $300 se rechaza mostrando el saldo; la misma impresión pagada en el momento se acepta.
 - [ ] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores.

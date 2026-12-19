@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hoyIso } from '../lib/fechas';
 import { Download, Plus, Upload, Users, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
@@ -78,7 +79,7 @@ export function ModuloUsuarios({ bibliotecaId, usuarios, onReload, toastSuccess,
         <div className="flex gap-2 flex-wrap">
           <button onClick={() => downloadExcelTemplate('usuarios')} className="flex items-center gap-2 bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg"><Download className="w-4 h-4" />Plantilla</button>
           <button onClick={() => setShowImport(!showImport)} className="flex items-center gap-2 bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg"><Upload className="w-4 h-4" />Importar CSV</button>
-          <button onClick={() => { if (!exportToCSV(usuarios, `usuarios-${new Date().toISOString().split('T')[0]}`)) toastError('No hay datos para exportar.'); }} className="flex items-center gap-2 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg"><Download className="w-4 h-4" />Exportar</button>
+          <button onClick={() => { if (!exportToCSV(usuarios, `usuarios-${hoyIso()}`)) toastError('No hay datos para exportar.'); }} className="flex items-center gap-2 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg"><Download className="w-4 h-4" />Exportar</button>
           <button onClick={() => { setShowForm(!showForm); if (!showForm) setTimeout(scrollToForm, 20); }} className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-2 px-4 rounded-lg">{showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}{showForm ? 'Cancelar' : 'Registrar'}</button>
         </div>
       </div>
