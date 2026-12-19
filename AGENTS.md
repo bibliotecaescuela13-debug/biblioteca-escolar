@@ -34,8 +34,8 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/AppBiblioteca.jsx` | Layout de una biblioteca, navegación, estado de las tablas y recarga por módulo |
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
-| `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `impresiones.js` (impresión con cobro, cuenta corriente y pagos), `estadisticas.js` (dashboard por año lectivo, R22), `bookLookup.js` (Google Books / Open Library) |
+| `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll`, `useCrud` (formulario + guardar/confirmar/ejecutar, spec 004) |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `escrituras.js` (crear/actualizar/borrar), `formularios.js` (fila ↔ formulario), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `impresiones.js` (impresión con cobro, cuenta corriente y pagos), `estadisticas.js` (dashboard por año lectivo, R22), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
@@ -89,4 +89,4 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Deuda técnica conocida
 
-Ver spec 004: escrituras todavía dentro de los módulos (falta `useCrud`); 12 avisos `react-hooks/exhaustive-deps` en cargas iniciales.
+12 avisos `react-hooks/exhaustive-deps` en cargas iniciales (inocuos). Escrituras: pantallas CRUD con `useCrud` + `services/escrituras.js`; no importar `supabase` en los módulos.

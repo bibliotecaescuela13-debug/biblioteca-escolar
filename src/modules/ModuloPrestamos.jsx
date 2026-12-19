@@ -1,81 +1,35 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { hoyIso } from '../lib/fechas';
 import { BookOpen } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { conBiblioteca } from '../services/tablas';
+import { actualizar, borrar, guardar } from '../services/escrituras';
+import { PRESTAMO_VACIO, filaPrestamo, formPrestamo } from '../services/formularios';
+import { useCrud } from '../hooks/useCrud';
 import { ActionButtons, ModuleHeader, Input, Select, SubmitButton } from '../components/ui';
-import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
 export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onReload, toastSuccess, toastError, confirmAction }) {
-  const empty = { usuario_id: '', libro_id: '', fecha_devolucion_esperada: '', notas: '' };
-  const [showForm, setShowForm] = useState(false);
-  const [editId, setEditId] = useState(null);
-  const [formData, setFormData] = useState(empty);
-  const { formRef, scrollToForm } = useEditFormScroll();
+  const crud = useCrud({ vacio: PRESTAMO_VACIO, onReload, toastSuccess, toastError, confirmAction });
+  const { showForm, setShowForm, editId, formData, campo, formRef, scrollToForm } = crud;
 
   const librosDisponibles = libros.filter((l) => (l.cantidad_disponible ?? 0) > 0);
 
-  const save = async (e) => {
+  const save = (e) => {
     e.preventDefault();
-    const usuario = usuarios.find((u) => u.id === formData.usuario_id);
-    const libro = libros.find((l) => l.id === formData.libro_id);
-    if (!usuario || !libro) return toastError('Seleccioná usuario y libro válidos.');
-
-    const payload = {
-      usuario_id: formData.usuario_id,
-      libro_id: formData.libro_id,
-      usuario_nombre: usuario.nombre,
-      libro_titulo: libro.titulo,
-      fecha_prestamo: hoyIso(),
-      fecha_devolucion_esperada: formData.fecha_devolucion_esperada,
-      estado: 'activo',
-      notas: formData.notas || null,
-    };
-
-    const { error } = editId
-      ? await supabase.from('prestamos').update({ ...payload, fecha_devolucion_real: null }).eq('id', editId)
-      : await supabase.from('prestamos').insert(conBiblioteca([payload], bibliotecaId));
-
-    if (error) return toastError(error.message);
-    toastSuccess(editId ? 'Préstamo actualizado.' : 'Préstamo registrado.');
-    setEditId(null);
-    setFormData(empty);
-    setShowForm(false);
-    await onReload();
+    const { fila, error } = filaPrestamo(formData, { usuarios, libros, hoy: hoyIso(), editando: Boolean(editId) });
+    if (error) return toastError(error);
+    crud.guardar(() => guardar('prestamos', editId, fila, bibliotecaId), { creado: 'Préstamo registrado.', actualizado: 'Préstamo actualizado.' });
   };
 
-  const edit = (row) => {
-    setEditId(row.id);
-    setFormData({
-      usuario_id: row.usuario_id || '',
-      libro_id: row.libro_id || '',
-      fecha_devolucion_esperada: row.fecha_devolucion_esperada || '',
-      notas: row.notas || '',
-    });
-    setShowForm(true);
-    setTimeout(scrollToForm, 20);
-  };
+  const edit = (row) => crud.abrirEdicion(row.id, formPrestamo(row));
 
-  const remove = async (id) => {
-    const ok = await confirmAction({ title: 'Eliminar préstamo', text: 'Se eliminará el registro de préstamo.', confirmText: 'Sí, eliminar' });
-    if (!ok) return;
-    const { error } = await supabase.from('prestamos').delete().eq('id', id);
-    if (error) return toastError(error.message);
-    toastSuccess('Préstamo eliminado.');
-    await onReload();
-  };
+  const remove = (id) =>
+    crud.confirmarY({ title: 'Eliminar préstamo', text: 'Se eliminará el registro de préstamo.', confirmText: 'Sí, eliminar' }, () => borrar('prestamos', id), 'Préstamo eliminado.');
 
-  const markReturned = async (row) => {
-    const ok = await confirmAction({ title: 'Registrar devolución', text: `¿Confirmás la devolución de "${row.libro_titulo}"?`, confirmText: 'Registrar' });
-    if (!ok) return;
-    const { error } = await supabase
-      .from('prestamos')
-      .update({ estado: 'devuelto', fecha_devolucion_real: hoyIso() })
-      .eq('id', row.id);
-    if (error) return toastError(error.message);
-    toastSuccess('Devolución registrada.');
-    await onReload();
-  };
+  const markReturned = (row) =>
+    crud.confirmarY(
+      { title: 'Registrar devolución', text: `¿Confirmás la devolución de "${row.libro_titulo}"?`, confirmText: 'Registrar' },
+      () => actualizar('prestamos', row.id, { estado: 'devuelto', fecha_devolucion_real: hoyIso() }),
+      'Devolución registrada.',
+    );
 
   const today = hoyIso();
 
@@ -88,22 +42,22 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
             <Select
               required
               value={formData.usuario_id}
-              onChange={(e) => setFormData({ ...formData, usuario_id: e.target.value })}
+              onChange={campo('usuario_id')}
               options={[['', 'Seleccionar usuario...'], ...usuarios.map((u) => [u.id, `${u.nombre} (${u.tipo})`])]}
             />
             <Select
               required
               value={formData.libro_id}
-              onChange={(e) => setFormData({ ...formData, libro_id: e.target.value })}
+              onChange={campo('libro_id')}
               options={[['', 'Seleccionar libro disponible...'], ...librosDisponibles.map((l) => [l.id, `${l.titulo} — ${l.autor || 'Sin autor'} `])]}
             />
             <Input
               required
               type="date"
               value={formData.fecha_devolucion_esperada}
-              onChange={(e) => setFormData({ ...formData, fecha_devolucion_esperada: e.target.value })}
+              onChange={campo('fecha_devolucion_esperada')}
             />
-            <Input value={formData.notas} onChange={(e) => setFormData({ ...formData, notas: e.target.value })} placeholder="Notas (opcional)" />
+            <Input value={formData.notas} onChange={campo('notas')} placeholder="Notas (opcional)" />
           </div>
           <SubmitButton>{editId ? 'Guardar cambios' : 'Registrar préstamo'}</SubmitButton>
         </form>

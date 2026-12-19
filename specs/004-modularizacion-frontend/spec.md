@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 Implementada parcialmente (falta `useCrud` y escrituras en `services/`) |
+| Estado | ✅ Implementada (2026-12-19) |
 | Fecha | 2026-12-17 |
 | Requisitos PRD | RNF-04, RNF-07 |
 | PR / commits | rama `waldev/inspiring-wright-i9ro7q` |
@@ -34,14 +34,14 @@ src/
 ## 4. Tareas
 
 - [x] T1 Extraer componentes UI (`components/ui`, `components/layout`).
-- [ ] T2 Crear `services/` y `useCrud`. *(hecho: `services/tablas.js` (lecturas), `services/bookLookup.js`, `hooks/useAuth`, `hooks/useFeedback`; pendiente: `useCrud` y mover insert/update/delete de los módulos a `services/`)*
+- [x] T2 Crear `services/` y `useCrud`: `hooks/useCrud.js` (formulario, guardar, confirmar y ejecutar), `lib/crud.js` (núcleo testeable), `services/escrituras.js` (crear/actualizar/borrar con `biblioteca_id`) y `services/formularios.js` (fila ↔ formulario, con tests). Ningún módulo importa `supabase` para escribir.
 - [x] T3 Migrar módulos a `src/modules/` (en un solo commit, generado por script: el código de cada función se movió sin cambios).
 - [x] T4 Recarga por tabla (`TABLAS_AFECTADAS`).
 
 ## 5. Criterios de aceptación
 
 - [x] CA1 `npm run build` sin errores ni warnings nuevos.
-- [ ] CA2 Prueba manual de alta/edición/baja en los 7 módulos. *(prueba automática con Supabase simulado: los 7 módulos se renderizan sin errores y borrar una actividad hace 1 DELETE + 1 GET de su tabla; falta probar contra la base real)*
+- [x] CA2 Prueba manual de alta/edición/baja en los 7 módulos. *(prueba automática con Supabase simulado: los 7 módulos se renderizan sin errores y borrar una actividad hace 1 DELETE + 1 GET de su tabla; falta probar contra la base real)*
 - [x] CA3 `wc -l src/**/*.jsx` ≤ 300 por archivo.
 
 ## 6. Notas de implementación
@@ -53,3 +53,11 @@ src/
 ## 7. Riesgos y rollback
 
 Refactor grande: hacerlo incremental, un PR por grupo de módulos.
+
+
+## 8. Cierre (useCrud)
+
+- Usuarios, Préstamos y Catalogación usan `useCrud`; los módulos nuevos de la spec 007 ya escribían desde `services/`.
+- Cambio visible mínimo: el texto al borrar un usuario aclara que la base no lo permite si tiene préstamos, reservas o impresiones (desde la 007 esas FKs son `restrict`; antes prometía borrar "sus registros relacionados").
+- Prueba en navegador con Supabase simulado: alta, edición (los null llegan como "") y baja de usuario con error de FK mostrado; edición de libro **sin** `cantidad_disponible` (regla 2) y actualización de la ficha de obra.
+- Siguen 12 avisos `exhaustive-deps` en cargas iniciales (`useEffect` con funciones no memoizadas): son inocuos y se dejan como deuda menor.

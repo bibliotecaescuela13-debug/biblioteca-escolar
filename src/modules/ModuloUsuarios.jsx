@@ -1,57 +1,30 @@
 import React, { useState } from 'react';
 import { hoyIso } from '../lib/fechas';
 import { Download, Plus, Upload, Users, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { conBiblioteca } from '../services/tablas';
+import { borrar, crear, guardar } from '../services/escrituras';
+import { USUARIO_VACIO, formUsuario } from '../services/formularios';
+import { useCrud } from '../hooks/useCrud';
 import { downloadExcelTemplate, exportToCSV, parseUsuariosCSV } from '../lib/exportUtils';
 import { ActionButtons, SimpleTable, FormGrid, Input, Select, SubmitButton } from '../components/ui';
-import { useEditFormScroll } from '../hooks/useEditFormScroll';
 
 export function ModuloUsuarios({ bibliotecaId, usuarios, onReload, toastSuccess, toastError, confirmAction }) {
-  const empty = { nombre: '', tipo: 'docente', identificacion: '', grado: '', seccion: '', telefono: '', email: '' };
-  const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const [editId, setEditId] = useState(null);
-  const [formData, setFormData] = useState(empty);
-  const { formRef, scrollToForm } = useEditFormScroll();
+  const crud = useCrud({ vacio: USUARIO_VACIO, onReload, toastSuccess, toastError, confirmAction });
+  const { showForm, setShowForm, editId, formData, campo, formRef, scrollToForm } = crud;
 
-  const save = async (e) => {
+  const save = (e) => {
     e.preventDefault();
-    const { error } = editId
-      ? await supabase.from('usuarios').update(formData).eq('id', editId)
-      : await supabase.from('usuarios').insert(conBiblioteca([formData], bibliotecaId));
-
-    if (error) return toastError(error.message);
-    toastSuccess(editId ? 'Usuario actualizado.' : 'Usuario creado.');
-    setEditId(null);
-    setFormData(empty);
-    setShowForm(false);
-    await onReload();
+    crud.guardar(() => guardar('usuarios', editId, formData, bibliotecaId), { creado: 'Usuario creado.', actualizado: 'Usuario actualizado.' });
   };
 
-  const edit = (u) => {
-    setEditId(u.id);
-    setFormData({
-      nombre: u.nombre || '',
-      tipo: u.tipo || 'docente',
-      identificacion: u.identificacion || '',
-      grado: u.grado || '',
-      seccion: u.seccion || '',
-      telefono: u.telefono || '',
-      email: u.email || '',
-    });
-    setShowForm(true);
-    setTimeout(scrollToForm, 20);
-  };
+  const edit = (u) => crud.abrirEdicion(u.id, formUsuario(u));
 
-  const remove = async (id) => {
-    const ok = await confirmAction({ title: 'Eliminar usuario', text: 'Se eliminará el usuario y sus registros relacionados.', confirmText: 'Sí, eliminar' });
-    if (!ok) return;
-    const { error } = await supabase.from('usuarios').delete().eq('id', id);
-    if (error) return toastError(error.message);
-    toastSuccess('Usuario eliminado.');
-    await onReload();
-  };
+  const remove = (id) =>
+    crud.confirmarY(
+      { title: 'Eliminar usuario', text: 'Se eliminará el usuario. Si tiene préstamos, reservas o impresiones registradas, la base no lo permite.', confirmText: 'Sí, eliminar' },
+      () => borrar('usuarios', id),
+      'Usuario eliminado.',
+    );
 
   const importCsv = async (e) => {
     const file = e.target.files?.[0];
@@ -64,12 +37,7 @@ export function ModuloUsuarios({ bibliotecaId, usuarios, onReload, toastSuccess,
       return toastError(`No se importó nada. ${errors.slice(0, 3).join('; ')}${extra}.`);
     }
     if (!rows.length) return toastError('CSV vacío o mal formateado.');
-
-    const { error } = await supabase.from('usuarios').insert(conBiblioteca(rows, bibliotecaId));
-    if (error) return toastError(error.message);
-    toastSuccess(`${rows.length} usuarios importados.`);
-    setShowImport(false);
-    await onReload();
+    if (await crud.ejecutar(() => crear('usuarios', rows, bibliotecaId), `${rows.length} usuarios importados.`)) setShowImport(false);
   };
 
   return (
@@ -89,13 +57,13 @@ export function ModuloUsuarios({ bibliotecaId, usuarios, onReload, toastSuccess,
       {showForm && (
         <form ref={formRef} onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-blue-500">
           <FormGrid>
-            <Input required value={formData.nombre} onChange={(e) => setFormData({ ...formData, nombre: e.target.value })} placeholder="Nombre" />
-            <Select value={formData.tipo} onChange={(e) => setFormData({ ...formData, tipo: e.target.value })} options={[['docente', 'Docente'], ['padre', 'Padre'], ['estudiante', 'Estudiante']]} />
-            <Input value={formData.identificacion} onChange={(e) => setFormData({ ...formData, identificacion: e.target.value })} placeholder="Identificación" />
-            <Input value={formData.grado} onChange={(e) => setFormData({ ...formData, grado: e.target.value })} placeholder="Grado" />
-            <Input value={formData.seccion} onChange={(e) => setFormData({ ...formData, seccion: e.target.value })} placeholder="Sección" />
-            <Input value={formData.telefono} onChange={(e) => setFormData({ ...formData, telefono: e.target.value })} placeholder="Teléfono" />
-            <Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="Email" className="md:col-span-2" />
+            <Input required value={formData.nombre} onChange={campo('nombre')} placeholder="Nombre" />
+            <Select value={formData.tipo} onChange={campo('tipo')} options={[['docente', 'Docente'], ['padre', 'Padre'], ['estudiante', 'Estudiante']]} />
+            <Input value={formData.identificacion} onChange={campo('identificacion')} placeholder="Identificación" />
+            <Input value={formData.grado} onChange={campo('grado')} placeholder="Grado" />
+            <Input value={formData.seccion} onChange={campo('seccion')} placeholder="Sección" />
+            <Input value={formData.telefono} onChange={campo('telefono')} placeholder="Teléfono" />
+            <Input type="email" value={formData.email} onChange={campo('email')} placeholder="Email" className="md:col-span-2" />
           </FormGrid>
           <SubmitButton>{editId ? 'Guardar cambios' : 'Guardar usuario'}</SubmitButton>
         </form>
