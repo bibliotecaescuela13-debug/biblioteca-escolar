@@ -47,6 +47,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
 | `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
 | `supabase-migration-006-fase3c-superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
+| `supabase-migration-007-fase1-esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
@@ -62,7 +63,8 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
 4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
 5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
-6. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
+6. **Impresiones y pagos no se editan ni se borran**: se anulan con motivo. El importe lo calcula la base. Un año lectivo cerrado es de solo lectura.
+7. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
 
 ## Flujo de trabajo (Spec-Driven Development)
 

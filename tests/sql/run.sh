@@ -31,3 +31,8 @@ $P -tAc "select case when jsonb_array_length(recursos) = 3 then 'OK fase3: 3 rec
 $P -f supabase-migration-006-fase3c-superadmin.sql
 $P -f supabase-migration-006-fase3c-superadmin.sql   # idempotencia
 $P -f tests/sql/50-superadmin-fase3c.sql
+
+# Spec 007 fase 1: esquema de servicios, reservas e impresión.
+$P -f supabase-migration-007-fase1-esquema.sql 2>&1 | grep -v NOTICE || true
+$P -f supabase-migration-007-fase1-esquema.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+$P -f tests/sql/60-servicios-007.sql
