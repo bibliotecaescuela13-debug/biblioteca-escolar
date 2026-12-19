@@ -58,6 +58,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RF-13 | Multi-biblioteca | Cada biblioteca con su URL (`/b/:slug`), tema, logo y datos aislados por RLS | ✅ (spec 006) |
 | RF-14 | Super admin | Alta y desactivación de bibliotecas, asignación de admins, totales sin datos personales | ✅ (spec 006) |
 | RF-15 | Catálogo compartido | Una ficha de obra por ISBN para todas las bibliotecas; cada una con sus ejemplares y stock | ✅ (spec 006) |
+| RF-23 | Catalogación escolar | Ejemplares con inventario correlativo, CDU con colores, signatura, niveles, áreas, préstamo por ejemplar y filtros del OPAC | 🚧 fase A ✅ (spec 008) |
 | RF-16 | Roles | Roles por biblioteca en `membresias` (admin, estudiante); visitante sin fila | ✅ (spec 006) |
 | RF-17 | Configuración | Año lectivo (uno abierto; cerrado = solo lectura), turnos y franjas, espacios, servicios, tarifas y tope de deuda por biblioteca | ✅ (spec 007) |
 | RF-18 | Grupos | Grupos por año lectivo con docente a cargo y copia desde el año anterior | ✅ (spec 007) |

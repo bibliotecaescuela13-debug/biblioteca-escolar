@@ -64,4 +64,10 @@ aplicar supabase/migrations/20261201001200_006_fase4_contraer.sql
 aplicar supabase/migrations/20261201001200_006_fase4_contraer.sql   # idempotencia
 $P -f tests/sql/80-contraer-fase4.sql
 
+
+# Spec 008 fase A: ejemplares, CDU y stock desde los hechos.
+aplicar supabase/migrations/20261201001300_008_faseA_catalogacion.sql
+aplicar supabase/migrations/20261201001300_008_faseA_catalogacion.sql   # idempotencia
+$P -f tests/sql/90-catalogacion-008.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="
