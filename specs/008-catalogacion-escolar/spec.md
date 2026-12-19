@@ -66,6 +66,10 @@ obras (compartida, clasificación intelectual)
 - **R23.** Cuando una obra tiene ejemplares y recursos digitales, el OPAC deberá mostrar una sola ficha con las dos opciones.
 - **R24.** Los recursos digitales deberán ser **solo para socios**: personas con sesión iniciada y membresía en la biblioteca (`socio`, `estudiante` o `admin`). El OPAC público deberá mostrar la ficha con un candado ("Contenido para socios: iniciá sesión"), **sin la URL**. Los recursos no se prestan ni tienen stock.
 - **R24b.** El admin de la biblioteca deberá poder **dar de alta y de baja socios** por email, con el mismo mecanismo que `asignar_membresia` pero limitado a su biblioteca y al rol `socio`.
+- **R24c.** El panel admin deberá ofrecer un **reporte de emails de socios** descargable como `.txt`, para pegarlo en el cuadro "Compartir" de Google Drive y actualizar el acceso a los contenidos:
+  - **Todos los socios activos**: un email por línea, separados por coma, para pegarlos de una vez.
+  - **Cambios desde una fecha**: altas (a quién dar acceso) y bajas (a quién quitárselo), en dos secciones.
+  - Solo los genera el admin de esa biblioteca y solo con los emails de **sus** socios. Es un dato personal (Ley 25.326): no se guarda copia, se descarga y listo.
 - **R25.** La URL **nunca** deberá enviarse en listados ni fichas, ni siquiera a socios. Solo deberá entregarla la RPC `abrir_recurso(id)` a un socio, en el momento de abrirlo, en una pestaña nueva con `rel="noopener noreferrer"`. La URL deberá ser `https://`.
 - **R26.** El sistema deberá permitir marcar un enlace como **roto**, a mano o al revisarlo, y listar los rotos para corregirlos.
 - **R27.** El sistema deberá contar las **aperturas** de cada recurso, sin datos de quién lo abrió, para el dashboard.
@@ -117,7 +121,9 @@ obras (compartida, clasificación intelectual)
   - **RLS:** el admin lee y escribe la tabla completa.
   - **Vista pública:** el OPAC usa la vista `recursos_digitales_publicos` (sin `url`), que muestra título, formato y obra para la ficha con candado.
   - **Privilegio de columna:** `revoke select (url)` a `anon` y `authenticated`, más `grant select` de las demás columnas. Ni un socio puede hacer `select url` directo.
-- Rol nuevo `socio` en `membresias` (check ampliado). RPC `asignar_socio(email)` para el admin de la biblioteca (R24b).
+- Rol nuevo `socio` en `membresias` (check ampliado), con `alta_en` y `baja_en`: la baja no borra la fila, para poder reportar "quitar acceso" (R24c). RPC `asignar_socio(email)` y `quitar_socio(email)` para el admin de la biblioteca (R24b).
+- RPC `emails_socios(biblioteca, desde date default null)`, `security definer`: verifica `es_admin_de(biblioteca)` y devuelve `(email, alta_en, baja_en)` leyendo `auth.users`, que el cliente no puede leer. El `.txt` se arma en el navegador (función pura con tests).
+- **Atajo recomendado en Drive:** crear un **Grupo de Google** (por ejemplo `socios-biblioteca@googlegroups.com`) y compartir la carpeta de contenidos con el grupo **una sola vez**. Después solo se actualizan los miembros del grupo pegando el mismo `.txt`, en lugar de cambiar los permisos archivo por archivo.
 - RPC `abrir_recurso(id)`, `security definer`: verifica que quien llama sea socio, estudiante o admin de la biblioteca del recurso; suma 1 a `aperturas`; devuelve la URL.
 - **Límite honesto (ninguna web puede evitarlo):** cuando un socio abre el recurso, su navegador recibe la URL y podría copiarla y compartirla. La app evita que la URL aparezca en el catálogo o en listados, pero la protección real del archivo depende del almacenamiento:
   - **Google Drive:** compartir el archivo **solo con cuentas específicas** o con un grupo, no con "cualquiera con el enlace". Si no, un enlace filtrado queda abierto para siempre.
@@ -163,7 +169,7 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 
 **Fase D**
 - [ ] T10 SQL: `recursos_digitales`, RLS pública restringida, RPC `abrir_recurso`.
-- [ ] T11 Pestaña Digitales: alta, edición, marcar roto, lista de rotos.
+- [ ] T11 Pestaña Digitales: alta, edición, marcar roto, lista de rotos. Pestaña Socios: alta y baja por email y **reporte `.txt` de emails** (todos, o altas y bajas desde una fecha).
 - [ ] T12 OPAC: ficha unificada físico + digital, botón Abrir, ícono por formato; aperturas en el Dashboard.
 
 **Cierre**
@@ -178,6 +184,7 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [ ] CA4b Dos altas de ejemplares simultáneas en la misma biblioteca reciben números distintos y consecutivos; otra biblioteca arranca en 000001.
 - [ ] CA5 En el OPAC, "2.º ciclo + Ciencias Naturales" devuelve libros y recursos digitales juntos.
 - [ ] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
+- [ ] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
 - [ ] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
 - [ ] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
 - [ ] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
