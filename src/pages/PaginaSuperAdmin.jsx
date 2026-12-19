@@ -9,7 +9,7 @@ import { LoadingScreen } from '../components/layout';
 import { FormBiblioteca, BIBLIOTECA_VACIA } from '../components/superadmin/FormBiblioteca';
 import { MiembrosBiblioteca } from '../components/superadmin/MiembrosBiblioteca';
 import {
-  asignarMiembro, guardarBiblioteca, listarEstadisticas, listarMiembros, listarTodasLasBibliotecas, quitarMiembro,
+  asignarMiembro, cancelarInvitacion, guardarBiblioteca, listarInvitaciones, listarEstadisticas, listarMiembros, listarTodasLasBibliotecas, quitarMiembro,
 } from '../services/superadmin';
 
 // Panel del super admin (spec 006 R14): ABM de bibliotecas, sus admins y totales.
@@ -22,11 +22,15 @@ export function PaginaSuperAdmin({ navegar }) {
   const [bibliotecas, setBibliotecas] = useState([]);
   const [totales, setTotales] = useState({});
   const [miembros, setMiembros] = useState([]);
+  const [invitaciones, setInvitaciones] = useState([]);
   const [editando, setEditando] = useState(null); // null | {} (nueva) | fila
 
   const cargar = async () => {
     try {
-      const [bs, est, ms] = await Promise.all([listarTodasLasBibliotecas(), listarEstadisticas(), listarMiembros()]);
+      const [bs, est, ms, inv] = await Promise.all([
+        listarTodasLasBibliotecas(), listarEstadisticas(), listarMiembros(), listarInvitaciones(),
+      ]);
+      setInvitaciones(inv);
       setBibliotecas(bs);
       setTotales(Object.fromEntries(est.map((e) => [e.biblioteca_id, e])));
       setMiembros(ms);
@@ -57,13 +61,27 @@ export function PaginaSuperAdmin({ navegar }) {
 
   const asignar = (bibliotecaId) => async (email, rol) => {
     try {
-      await asignarMiembro(email, bibliotecaId, rol);
-      toastSuccess(`${email} ahora es ${rol}.`);
+      const asignado = await asignarMiembro(email, bibliotecaId, rol);
+      toastSuccess(asignado
+        ? `${email} ahora es ${rol}.`
+        : `Invitación guardada: ${email} será ${rol} apenas entre con Google por primera vez.`);
       await cargar();
       return true;
     } catch (e) {
       toastError(e.message);
       return false;
+    }
+  };
+
+  const cancelar = async (inv) => {
+    const ok = await confirmAction({ title: 'Cancelar invitación', text: `${inv.email} ya no recibirá el rol ${inv.rol} al entrar.`, confirmText: 'Sí, cancelar' });
+    if (!ok) return;
+    try {
+      await cancelarInvitacion(inv.id);
+      toastSuccess('Invitación cancelada.');
+      await cargar();
+    } catch (e) {
+      toastError(e.message);
     }
   };
 
@@ -140,7 +158,13 @@ export function PaginaSuperAdmin({ navegar }) {
                     </div>
                   ))}
                 </dl>
-                <MiembrosBiblioteca miembros={miembros.filter((m) => m.biblioteca_id === b.id)} onAsignar={asignar(b.id)} onQuitar={quitar} />
+                <MiembrosBiblioteca
+                  miembros={miembros.filter((m) => m.biblioteca_id === b.id)}
+                  invitaciones={invitaciones.filter((i) => i.biblioteca_id === b.id)}
+                  onAsignar={asignar(b.id)}
+                  onQuitar={quitar}
+                  onCancelar={cancelar}
+                />
               </article>
             );
           })}

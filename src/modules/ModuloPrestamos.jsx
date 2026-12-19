@@ -80,6 +80,11 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
     );
 
   const today = hoyIso();
+  // Spec 009: mismo criterio que el Dashboard (no devuelto y con la fecha pasada).
+  const [soloVencidos, setSoloVencidos] = useState(false);
+  const esVencido = (p) => p.estado !== 'devuelto' && p.fecha_devolucion_esperada < today;
+  const cantVencidos = prestamos.filter(esVencido).length;
+  const visibles = soloVencidos ? prestamos.filter(esVencido).sort((a, b) => a.fecha_devolucion_esperada.localeCompare(b.fecha_devolucion_esperada)) : prestamos;
 
   return (
     <section className="space-y-6">
@@ -119,6 +124,12 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
         </form>
       )}
 
+      {cantVencidos > 0 && (
+        <label className="inline-flex items-center gap-2 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+          <input type="checkbox" checked={soloVencidos} onChange={(e) => setSoloVencidos(e.target.checked)} />
+          Solo vencidos ({cantVencidos}), del más atrasado al menos
+        </label>
+      )}
       <div className="bg-white rounded-2xl shadow-xl overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white">
@@ -129,8 +140,8 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
             </tr>
           </thead>
           <tbody>
-            {prestamos.map((p) => {
-              const vencido = p.estado === 'activo' && p.fecha_devolucion_esperada < today;
+            {visibles.map((p) => {
+              const vencido = esVencido(p);
               const statusClass = p.estado === 'activo'
                 ? 'bg-green-100 text-green-700'
                 : p.estado === 'vencido'

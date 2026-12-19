@@ -74,6 +74,7 @@ export const MENSAJE_SOCIO = {
   reactivado: 'Socio reactivado.',
   ya_socio: 'Esa cuenta ya es socia.',
   ya_miembro: 'Esa cuenta ya tiene acceso (es admin o estudiante de la biblioteca).',
+  invitado: 'Invitación guardada: será socio/a apenas entre con Google por primera vez.',
 };
 
 // --- Datos ---------------------------------------------------------------------------------------

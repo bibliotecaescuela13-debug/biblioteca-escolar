@@ -245,7 +245,7 @@ Desvíos respecto del diseño, decididos al implementar:
 - **Reporte `.txt`:** `emails_socios()` incluye a todos los que pueden abrir contenidos (socios, estudiantes y admins), porque todos necesitan acceso en Drive. Se arma en el navegador (`textoReporteSocios()`, con tests) y se descarga sin copia.
 - **Pantalla:** *Socios* es un módulo propio del panel; *Digitales* es una pestaña de Catalogación. Quien inicia sesión como socio ya no ve "Acceso denegado": ve un aviso y el botón **Abrir** en el catálogo.
 - **Abrir en pestaña nueva:** la pestaña se abre antes de pedir la URL (si no, el navegador la bloquea como emergente) y se le corta el `opener` (equivale a `rel="noopener noreferrer"`).
-- **Pendiente para el Dashboard:** mostrar las aperturas por recurso (ya se cuentan; hoy se ven en la pestaña *Digitales*).
+- **Aperturas en el Dashboard:** resuelto en la spec 009.
 
 ## 11. Notas de implementación (fase C)
 
@@ -263,4 +263,4 @@ Desvíos respecto del diseño, decididos al implementar:
   - Acepta `;` de Excel.
   - Quita el apóstrofo anti-fórmula de la exportación.
   - El alta masiva de libros por CSV queda fuera: para eso está el ingreso en serie.
-- **Pendiente menor:** mostrar las aperturas de recursos digitales en el Dashboard (hoy se ven en Catalogación › Digitales).
+- Aperturas en el Dashboard: resuelto en la spec 009.
