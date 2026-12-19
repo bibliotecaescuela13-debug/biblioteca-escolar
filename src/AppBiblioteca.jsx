@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, Library, LogIn, LogOut, Printer, Sparkles, Users, Video } from 'lucide-react';
+import { BarChart3, BookOpen, Library, LogIn, LogOut, Printer, Settings, Sparkles, Users, Video } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { ConfirmModal, ToastViewport } from './components/ui';
 import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components/layout';
@@ -11,7 +11,7 @@ import { ubicacionCompleta } from './services/biblioteca';
 import { permisosEn } from './lib/permisos';
 import { rutaBiblioteca } from './lib/rutas';
 import { PaginaNoEncontrada } from './pages/PaginaNoEncontrada';
-import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura } from './modules';
+import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura, ModuloConfiguracion } from './modules';
 
 // Una biblioteca concreta (/b/:slug): catálogo público y, para sus admins, el panel (spec 006).
 export default function AppBiblioteca({ slug, navegar, onInicio }) {
@@ -100,6 +100,7 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
     { id: 'video', label: 'Sala Video', icon: Video },
     { id: 'lectura', label: 'Lectura', icon: Sparkles },
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
+    { id: 'configuracion', label: 'Configuración', icon: Settings },
   ];
 
   if (estado === 'no_encontrada') return <PaginaNoEncontrada onInicio={onInicio} />;
@@ -295,6 +296,10 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
             toastError={toastError}
             confirmAction={confirmAction}
           />
+        )}
+
+        {isAdmin && activeModule === 'configuracion' && (
+          <ModuloConfiguracion bibliotecaId={bibliotecaId} toastSuccess={toastSuccess} toastError={toastError} confirmAction={confirmAction} />
         )}
 
         {isStudent && !isAdmin && (

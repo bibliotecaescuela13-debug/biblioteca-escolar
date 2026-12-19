@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fase 1 (esquema SQL) lista; siguen las pantallas |
+| Estado | 🔨 En curso — esquema (fases 1 y 2) aplicado; pantalla Configuración lista; siguen Grupos, Agenda, Impresión |
 | Fecha | 2026-12-18 |
 | Depende de | Spec 006 (todo nace con `biblioteca_id`) |
 | Requisitos PRD | Reemplaza RF-07, RF-08, RF-09; nuevos RF-17 a RF-22 |
@@ -165,7 +165,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T3 SQL: tarifas, impresiones, pagos, vista de saldos.
 - [ ] T4 SQL: archivar tablas viejas *(pendiente: va con las pantallas nuevas)*; [x] semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
 - [x] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
-- [ ] T6 Pantalla Configuración.
+- [x] T6 Pantalla Configuración. *(año lectivo, turnos y franjas, espacios, servicios, precios y tope)*
 - [ ] T7 Pantalla Grupos con copia del año anterior.
 - [ ] T8 Agenda semanal.
 - [ ] T9 Impresión con cobro y cuenta corriente.
