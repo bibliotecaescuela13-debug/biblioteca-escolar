@@ -85,4 +85,11 @@ aplicar supabase/migrations/20261201001600_010_invitaciones.sql
 aplicar supabase/migrations/20261201001600_010_invitaciones.sql   # idempotencia
 $P -f tests/sql/98-invitaciones-010.sql
 
+# Spec 010 (corrección): simula el trigger viejo de producción y verifica que la migración lo quite.
+$P -c "create function public.handle_new_user() returns trigger language plpgsql as \$\$ begin insert into public.usuarios (id, nombre_completo, rol) values (new.id, new.email, 'Estudiante'); return new; end \$\$;
+       create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();"
+aplicar supabase/migrations/20261201001700_010_quitar_handle_new_user.sql
+aplicar supabase/migrations/20261201001700_010_quitar_handle_new_user.sql   # idempotencia
+$P -f tests/sql/99-alta-usuarios-010.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="

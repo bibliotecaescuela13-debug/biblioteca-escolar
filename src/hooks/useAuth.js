@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
+// Si el login con Google falla, Supabase vuelve con ?error_description=… en la URL (query o hash).
+// Lo devuelve legible (o null) para avisarlo en vez de que parezca un simple F5.
+export function errorDeLogin(href) {
+  const url = new URL(href);
+  const desc = url.searchParams.get('error_description')
+    || new URLSearchParams(url.hash.replace(/^#/, '')).get('error_description');
+  if (!desc) return null;
+  return desc === 'Database error saving new user'
+    ? 'No se pudo crear tu cuenta (error de la base de datos al registrar el usuario). Avisale al administrador.'
+    : `No se pudo iniciar sesión: ${desc}`;
+}
+
 // Sesión de Google y membresías desde la base de datos (spec 006). La UI solo oculta; RLS protege.
 // membresias: [{ biblioteca_id, slug, nombre, rol }] — rol ∈ superadmin (biblioteca_id null), admin, estudiante.
 export function useAuth({ onError }) {
@@ -32,6 +44,11 @@ export function useAuth({ onError }) {
   };
 
   useEffect(() => {
+    const errorLogin = errorDeLogin(window.location.href);
+    if (errorLogin) {
+      onError(errorLogin);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
     if (!isSupabaseConfigured) {
       setAuthLoading(false);
       return;
