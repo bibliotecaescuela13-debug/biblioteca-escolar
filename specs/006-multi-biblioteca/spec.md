@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); entregas 3a, 3b y 3c listas; sigue T8b (catalogación con `obras`) |
+| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); fase 3 completa (3a, 3b, 3c, T8b); queda la fase 4 (limpieza) |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
 | PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` · Fase 2: `supabase-migration-006-fase2-politicas.sql` |
@@ -199,7 +199,7 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [x] T6 Página `/` con bibliotecas activas y OPAC por `slug`. *(entrega 3b)*
 - [x] T7 Panel `/superadmin` (`PaginaSuperAdmin`) + `estadisticas_bibliotecas()`. *(entrega 3c)*
 - [x] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS. *(entrega 3a)*
-- [ ] T8b Catalogación con búsqueda en `obras` y edición según R18.
+- [x] T8b Catalogación con búsqueda en `obras` y edición según R18. *(entrega 3d)*
 - [ ] T9 SQL fase 4 (contraer).
 - [ ] T10 Actualizar `PRD.md` (quitar no-objetivo, sumar RF-13–16) y `AGENTS.md` (nueva regla invariante: todo dato lleva `biblioteca_id`).
 
@@ -258,6 +258,14 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - Asignar por email exige que la persona haya iniciado sesión con Google una vez (si no, no existe en `auth.users`): el error lo explica.
 - No se puede asignar `superadmin` desde la app (solo por SQL), ni se listan super admins: evita quitarse el acceso por error.
 - Test: `tests/sql/50-superadmin-fase3c.sql` (super admin asigna, re-asigna sin duplicar, rechaza email inexistente y rol superadmin; un admin común no ve miembros, no asigna, no crea bibliotecas).
+
+## 5 septies. Notas de implementación — T8b (catalogación con `obras`)
+
+- Sin SQL nuevo: usa la política "Admins crean obras", `puede_editar_obra()` (fase 2) y el trigger `vincular_obra` (fase 1).
+- `BuscadorObras`: busca primero en `obras` (ISBN normalizado exacto, o título con `ilike` escapando `%` y `_`); si no hay resultados, o si la persona lo pide, consulta Google Books y Open Library.
+- Elegir una obra existente envía `obra_id` y bloquea los datos bibliográficos (se usa la ficha tal cual). "Cargar una ficha propia" la desvincula; ojo: si el ISBN coincide, el trigger igual la vincula a la obra existente (deduplicación por ISBN).
+- Al editar un libro se consulta `puede_editar_obra(obra_id)`. Si es `false` (otra biblioteca la tiene) se bloquean título, autor, ISBN, categoría y portada: solo se editan ubicación y cantidad. Si es `true`, la ficha de la obra se actualiza junto con el libro.
+- Ante un error al consultar el permiso, la UI bloquea (no ofrece lo que la base rechazaría).
 
 ## 6. Riesgos y rollback
 

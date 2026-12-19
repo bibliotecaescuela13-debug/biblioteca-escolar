@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
-import { Library, Loader2 } from 'lucide-react';
+import { Library, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
 import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, SubmitButton } from '../components/ui';
 import { useEditFormScroll } from '../hooks/useEditFormScroll';
-import { fetchBookCandidates } from '../services/bookLookup';
+import { BuscadorObras } from '../components/catalogacion/BuscadorObras';
+import { actualizarObra, puedeEditarObra } from '../services/obras';
 
 export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSuccess, toastError, confirmAction }) {
   const empty = { titulo: '', autor: '', isbn: '', categoria: '', ubicacion: '', cantidad_total: '1', portada_url: '' };
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [formData, setFormData] = useState(empty);
-  const [lookupTerm, setLookupTerm] = useState('');
-  const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupResults, setLookupResults] = useState([]);
-  const [lookupMessage, setLookupMessage] = useState('');
+  // Obra del catálogo compartido vinculada (spec 006 R16) y si esta cuenta puede editar su ficha (R18).
+  const [obraId, setObraId] = useState(null);
+  const [fichaEditable, setFichaEditable] = useState(true);
   const { formRef, scrollToForm } = useEditFormScroll();
 
   const save = async (e) => {
@@ -37,52 +37,60 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
       payload.estado = total > 0 ? 'disponible' : 'prestado';
     }
 
+    if (!editId && obraId) payload.obra_id = obraId; // si no, el trigger busca o crea la obra
+
     const { error } = editId
       ? await supabase.from('libros').update(payload).eq('id', editId)
       : await supabase.from('libros').insert(conBiblioteca([payload], bibliotecaId));
 
     if (error) return toastError(error.message);
+    // La ficha de la obra sigue a su único ejemplar; si es compartida, no se toca (R18).
+    if (editId && obraId && fichaEditable) {
+      try {
+        await actualizarObra(obraId, payload);
+      } catch (err) {
+        toastError(`El libro se guardó, pero no la ficha compartida: ${err.message}`);
+      }
+    }
     toastSuccess(editId ? 'Libro actualizado.' : 'Libro agregado.');
-    setEditId(null);
-    setFormData(empty);
-    setShowForm(false);
+    cerrarFormulario();
     await onReload();
   };
 
-  const runLookup = async () => {
-    if (!lookupTerm.trim()) return;
-    setLookupLoading(true);
-    setLookupMessage('');
-    setLookupResults([]);
-    try {
-      const results = await fetchBookCandidates(lookupTerm);
-      if (!results.length) {
-        setLookupMessage('No se encontraron resultados. Podés completar los datos manualmente.');
-        return;
-      }
-      setLookupResults(results);
-    } catch (error) {
-      toastError(`Error buscando metadatos: ${error.message}`);
-    } finally {
-      setLookupLoading(false);
-    }
+  const cerrarFormulario = () => {
+    setEditId(null);
+    setObraId(null);
+    setFichaEditable(true);
+    setFormData(empty);
+    setShowForm(false);
   };
 
-  const applyLookup = (book) => {
+  const aplicarObra = (libro, idObra) => {
+    setObraId(idObra);
+    setFichaEditable(!idObra); // una obra existente se usa tal cual; corregirla es otro paso (editar)
     setFormData((prev) => ({
       ...prev,
-      titulo: book.titulo || prev.titulo,
-      autor: book.autor || prev.autor,
-      isbn: book.isbn || prev.isbn,
-      categoria: book.categoria || prev.categoria,
-      portada_url: book.portada_url || prev.portada_url,
+      titulo: libro.titulo || prev.titulo,
+      autor: libro.autor || prev.autor,
+      isbn: libro.isbn || prev.isbn,
+      categoria: libro.categoria || prev.categoria,
+      portada_url: libro.portada_url || prev.portada_url,
     }));
-    setLookupResults([]);
-    setLookupMessage('Datos aplicados al formulario.');
   };
 
-  const edit = (row) => {
+  const desvincular = () => {
+    setObraId(null);
+    setFichaEditable(true);
+  };
+
+  const edit = async (row) => {
     setEditId(row.id);
+    setObraId(row.obra_id || null);
+    try {
+      setFichaEditable(await puedeEditarObra(row.obra_id));
+    } catch {
+      setFichaEditable(false); // ante la duda, no ofrecer lo que la base va a rechazar
+    }
     setFormData({
       titulo: row.titulo || '',
       autor: row.autor || '',
@@ -107,50 +115,33 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
 
   return (
     <section className="space-y-6">
-      <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={setShowForm} onOpen={scrollToForm} />
+      <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={(abrir) => (abrir ? setShowForm(true) : cerrarFormulario())} onOpen={scrollToForm} />
       {showForm && (
         <div ref={formRef} className="space-y-4">
-          <div className="bg-white rounded-2xl shadow-xl p-6 border-l-8 border-secundario-400">
-            <h3 className="text-xl font-bold text-gray-800 mb-3">Autocompletar desde internet</h3>
-            <div className="flex flex-col md:flex-row gap-3">
-              <Input value={lookupTerm} onChange={(e) => setLookupTerm(e.target.value)} placeholder="Buscar por ISBN o título..." className="flex-1" />
-              <button
-                type="button"
-                onClick={runLookup}
-                disabled={lookupLoading}
-                className="bg-gradient-to-r from-primario-600 to-secundario-700 text-white font-semibold px-4 py-3 rounded-xl disabled:opacity-60 flex items-center justify-center gap-2"
-              >
-                {lookupLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                Buscar
-              </button>
-            </div>
-            {lookupMessage && <p className="text-primario-700 bg-primario-50 rounded-lg px-3 py-2 mt-3 text-sm font-medium">{lookupMessage}</p>}
-            {lookupResults.length > 0 && (
-              <div className="mt-3 space-y-2">
-                {lookupResults.map((book, idx) => (
-                  <button
-                    key={`${book.titulo}-${idx}`}
-                    type="button"
-                    onClick={() => applyLookup(book)}
-                    className="w-full text-left bg-primario-50 hover:bg-primario-100 border border-primario-200 rounded-lg p-3"
-                  >
-                    <p className="font-semibold text-primario-900">{book.titulo}</p>
-                    <p className="text-sm text-primario-700">{book.autor || 'Autor no especificado'} · {book.isbn || 'ISBN sin dato'}</p>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {!editId && <BuscadorObras onElegir={aplicarObra} toastError={toastError} />}
 
           <form onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-primario-500">
+            {!fichaEditable && (
+              <div className="flex items-start gap-2 bg-primario-50 border border-primario-200 rounded-lg px-3 py-2 text-sm text-primario-900">
+                <Lock className="w-4 h-4 mt-0.5 shrink-0" />
+                <p>
+                  {editId
+                    ? 'Ficha compartida con otra biblioteca: solo el super admin puede cambiar título, autor, ISBN, categoría o portada. Acá podés editar la ubicación y la cantidad.'
+                    : 'Usando la ficha del catálogo compartido. Completá la ubicación y la cantidad de este ejemplar.'}
+                  {!editId && (
+                    <button type="button" onClick={desvincular} className="ml-1 underline font-semibold">Cargar una ficha propia</button>
+                  )}
+                </p>
+              </div>
+            )}
             <FormGrid>
-              <Input value={formData.titulo} onChange={(e) => setFormData({ ...formData, titulo: e.target.value })} placeholder="Título" required />
-              <Input value={formData.autor} onChange={(e) => setFormData({ ...formData, autor: e.target.value })} placeholder="Autor" />
-              <Input value={formData.isbn} onChange={(e) => setFormData({ ...formData, isbn: e.target.value })} placeholder="ISBN" />
-              <Input value={formData.categoria} onChange={(e) => setFormData({ ...formData, categoria: e.target.value })} placeholder="Categoría" />
+              <Input value={formData.titulo} onChange={(e) => setFormData({ ...formData, titulo: e.target.value })} disabled={!fichaEditable} placeholder="Título" required />
+              <Input value={formData.autor} onChange={(e) => setFormData({ ...formData, autor: e.target.value })} disabled={!fichaEditable} placeholder="Autor" />
+              <Input value={formData.isbn} onChange={(e) => setFormData({ ...formData, isbn: e.target.value })} disabled={!fichaEditable} placeholder="ISBN" />
+              <Input value={formData.categoria} onChange={(e) => setFormData({ ...formData, categoria: e.target.value })} disabled={!fichaEditable} placeholder="Categoría" />
               <Input value={formData.ubicacion} onChange={(e) => setFormData({ ...formData, ubicacion: e.target.value })} placeholder="Ubicación" />
               <Input type="number" min="1" value={formData.cantidad_total} onChange={(e) => setFormData({ ...formData, cantidad_total: e.target.value })} placeholder="Cantidad" />
-              <Input value={formData.portada_url} onChange={(e) => setFormData({ ...formData, portada_url: e.target.value })} placeholder="URL de portada" className="md:col-span-2" />
+              <Input value={formData.portada_url} onChange={(e) => setFormData({ ...formData, portada_url: e.target.value })} disabled={!fichaEditable} placeholder="URL de portada" className="md:col-span-2" />
               {formData.portada_url && (
                 <div className="md:col-span-1 flex items-center">
                   <img src={formData.portada_url} alt="Portada" className="w-20 h-28 object-cover rounded-lg border border-primario-200" />
