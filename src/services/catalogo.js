@@ -68,7 +68,7 @@ export const formatoInventario = (n) => String(n ?? '').padStart(6, '0');
 export const listaDeTexto = (t) => [...new Set((t || '').split(',').map((s) => s.trim()).filter(Boolean))];
 
 // Filtros del OPAC sobre libros con su obra embebida (libro.obras).
-export function filtrarCatalogo(libros, { texto = '', nivel = '', area = '', genero = '', tipo = '', clase = '' } = {}) {
+export function filtrarCatalogo(libros, { texto = '', nivel = '', area = '', genero = '', tipo = '', clase = '', soporte = '' } = {}) {
   const t = sinTildes(texto).toLowerCase().trim();
   return libros.filter((l) => {
     const o = l.obras || {};
@@ -78,6 +78,9 @@ export function filtrarCatalogo(libros, { texto = '', nivel = '', area = '', gen
     if (genero && o.genero !== genero) return false;
     if (tipo && (o.tipo_material || 'libro') !== tipo) return false;
     if (clase && o.cdu_clase !== clase) return false;
+    // Soporte (fase D): 'fisico' = hay ejemplares en la biblioteca; 'digital' = tiene recursos.
+    if (soporte === 'fisico' && l.fisico === false) return false;
+    if (soporte === 'digital' && !(l.recursos || []).length) return false;
     return true;
   });
 }

@@ -24,4 +24,11 @@ describe('permisosEn (spec 006 R8, R13)', () => {
   it('sin membresías no tiene permisos', () => {
     expect(permisosEn([], A)).toMatchObject({ esAdmin: false, esEstudiante: false, esSuperadmin: false });
   });
+
+  it('socio: acceso digital solo en su biblioteca, sin panel de admin (spec 008)', () => {
+    expect(permisosEn([m(A, 'socio')], A)).toMatchObject({ esSocio: true, accesoDigital: true, esAdmin: false });
+    expect(permisosEn([m(A, 'socio')], B).accesoDigital).toBe(false);
+    expect(permisosEn([m(A, 'admin')], A).accesoDigital).toBe(true);
+    expect(permisosEn([m(null, 'superadmin')], A).accesoDigital).toBe(false);
+  });
 });

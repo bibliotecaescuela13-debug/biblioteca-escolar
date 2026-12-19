@@ -7,3 +7,4 @@ export { ModuloConfiguracion } from './ModuloConfiguracion';
 export { ModuloGrupos } from './ModuloGrupos';
 export { ModuloAgenda } from './ModuloAgenda';
 export { ModuloCobro } from './ModuloCobro';
+export { ModuloSocios } from './ModuloSocios';

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Settings, Users, UserCheck, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Settings, Users, UserCheck, BadgeCheck, Wallet } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { ConfirmModal, ToastViewport } from './components/ui';
 import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components/layout';
@@ -11,7 +11,7 @@ import { ubicacionCompleta } from './services/biblioteca';
 import { permisosEn } from './lib/permisos';
 import { rutaBiblioteca } from './lib/rutas';
 import { PaginaNoEncontrada } from './pages/PaginaNoEncontrada';
-import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloConfiguracion, ModuloGrupos, ModuloAgenda, ModuloCobro } from './modules';
+import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloConfiguracion, ModuloGrupos, ModuloAgenda, ModuloCobro, ModuloSocios } from './modules';
 
 // Una biblioteca concreta (/b/:slug): catálogo público y, para sus admins, el panel (spec 006).
 export default function AppBiblioteca({ slug, navegar, onInicio }) {
@@ -26,7 +26,7 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const { authLoading, session, membresias } = useAuth({ onError: toastError });
   const { biblioteca, estado } = useBiblioteca(slug);
   const bibliotecaId = biblioteca?.id ?? null;
-  const { esAdmin: isAdmin, esEstudiante: isStudent, esSuperadmin, otrasQueAdministra } = permisosEn(membresias, bibliotecaId);
+  const { esAdmin: isAdmin, esEstudiante: isStudent, esSuperadmin, otrasQueAdministra, accesoDigital } = permisosEn(membresias, bibliotecaId);
 
   useEffect(() => {
     if (estado === 'lista' || estado === 'sin_conexion') loadPublicData();
@@ -89,6 +89,7 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const adminNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
     { id: 'usuarios', label: 'Usuarios', icon: Users },
+    { id: 'socios', label: 'Socios', icon: BadgeCheck },
     { id: 'prestamos', label: 'Préstamos', icon: BookOpen },
     { id: 'cobro', label: 'Impresión y cobro', icon: Wallet },
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
@@ -179,7 +180,14 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
         </div>
       )}
 
-      {session && !isAdmin && (
+      {session && !isAdmin && accesoDigital && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 w-full">
+          <div className="bg-primario-50 border border-primario-200 text-primario-900 rounded-xl px-4 py-3 text-sm">
+            Tu cuenta tiene acceso a los contenidos digitales de {biblioteca.nombre}: en el catálogo, usá el botón <strong>Abrir</strong>.
+          </div>
+        </div>
+      )}
+      {session && !isAdmin && !accesoDigital && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 w-full">
           <AccessDenied onLogout={logout} nombreBiblioteca={biblioteca.nombre} />
         </div>
@@ -209,7 +217,9 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
       )}
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 w-full flex-1">
-        {activeModule === 'opac' && <ModuloOPAC libros={libros} biblioteca={biblioteca} />}
+        {activeModule === 'opac' && (
+          <ModuloOPAC libros={libros} biblioteca={biblioteca} accesoDigital={accesoDigital} conSesion={Boolean(session)} onLogin={loginWithGoogle} toastError={toastError} />
+        )}
 
         {isAdmin && activeModule === 'dashboard' && (
           <Dashboard
@@ -244,6 +254,9 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
           />
         )}
 
+        {isAdmin && activeModule === 'socios' && (
+          <ModuloSocios bibliotecaId={bibliotecaId} slug={biblioteca.slug} toastSuccess={toastSuccess} toastError={toastError} confirmAction={confirmAction} />
+        )}
         {isAdmin && activeModule === 'prestamos' && (
           <ModuloPrestamos
             bibliotecaId={bibliotecaId}

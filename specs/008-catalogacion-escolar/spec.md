@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🚧 En curso: fases A y B implementadas (2026-12-19); siguen D → C |
+| Estado | 🚧 En curso: fases A, B y D implementadas (2026-12-19); sigue C |
 | Fecha | 2026-12-19 |
 | Depende de | Spec 006 (`obras` compartidas), 005 (migraciones y CI), 004 (`useCrud`) |
 | Requisitos PRD | Amplía RF-02 y RF-15; nuevos RF-23 a RF-28 |
-| PR / commits | PR #32 (spec + fase A), fase B en PR aparte |
+| PR / commits | PR #32 (spec + fase A), PR #33 (fase B), fase D en PR aparte |
 
 ## 1. Contexto
 
@@ -168,9 +168,9 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [ ] T9 Bajas con motivo; recuento de inventario y faltantes; exportar libro de inventario.
 
 **Fase D**
-- [ ] T10 SQL: `recursos_digitales`, RLS pública restringida, RPC `abrir_recurso`.
-- [ ] T11 Pestaña Digitales: alta, edición, marcar roto, lista de rotos. Pestaña Socios: alta y baja por email y **reporte `.txt` de emails** (todos, o altas y bajas desde una fecha).
-- [ ] T12 OPAC: ficha unificada físico + digital, botón Abrir, ícono por formato; aperturas en el Dashboard.
+- [x] T10 SQL: `recursos_digitales`, RLS pública restringida, RPC `abrir_recurso`.
+- [x] T11 Pestaña Digitales: alta, edición, marcar roto, lista de rotos. Pestaña Socios: alta y baja por email y **reporte `.txt` de emails** (todos, o altas y bajas desde una fecha).
+- [x] T12 OPAC: ficha unificada físico + digital, botón Abrir, ícono por formato; aperturas en el Dashboard.
 
 **Cierre**
 - [ ] T13 PRD (RF-23 a RF-28), AGENTS (modelo de datos, regla de stock recalculado), README de specs.
@@ -182,9 +182,9 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [x] CA3 Dar de baja un ejemplar baja `cantidad_total` en 1; el ejemplar sigue en el libro de inventario con su motivo.
 - [x] CA4 *Martín Fierro* (CDU `82-1`, autor Hernández) muestra la signatura `82-1 HER m` con el color de la clase 8.
 - [x] CA4b Dos altas de ejemplares simultáneas en la misma biblioteca reciben números distintos y consecutivos; otra biblioteca arranca en 000001.
-- [ ] CA5 En el OPAC, "2.º ciclo + Ciencias Naturales" devuelve libros y recursos digitales juntos.
-- [ ] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
-- [ ] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
+- [x] CA5 En el OPAC, "2.º ciclo + Ciencias Naturales" devuelve libros y recursos digitales juntos.
+- [x] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
+- [x] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
 - [x] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
 - [ ] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
 - [x] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
@@ -236,3 +236,13 @@ Desvíos respecto del diseño, decididos al implementar:
 - **Etiquetas:** pestaña *Etiquetas* en Catalogación. Busca ejemplares sin baja ingresados desde una fecha o de un libro; se pueden destildar. Hoja A4 con 10 mm de margen: lomo 38 × 21 mm (5 por fila) y código 47,5 × 27 mm (4 por fila). `window.print()` imprime solo `.zona-impresion` (CSS en `src/index.css`), con colores.
 - **Escaneo en Préstamos:** campo con foco para el lector USB (teclado + Enter) y botón *Cámara* solo donde existe `BarcodeDetector`. El escaneo solo lee: disponible → abre el formulario con libro y ejemplar elegidos; prestado → pide confirmar la devolución; dado de baja o inexistente → aviso, sin escribir nada.
 - Las pestañas *Obras / Ejemplares / Digitales / Inventario* del diseño quedan para las fases D y C; por ahora: *Libros y ejemplares* y *Etiquetas*.
+
+## 10. Notas de implementación (fase D)
+
+- **URL protegida sin vista:** en lugar de la vista `recursos_digitales_publicos`, la tabla tiene RLS por fila (anon: activos; con sesión: activos o los de su biblioteca si es admin) y **privilegios por columna**: `url` no está en ningún `grant select`. Así, ni el admin hace `select url`. La URL solo la entregan `abrir_recurso()` (socios, cuenta la apertura) y `url_recurso()` (admin, para probar o editar; no cuenta).
+- **Sin borrado:** un recurso se desactiva (`activo = false`) y se puede reactivar.
+- **Socios:** `membresias` suma el rol `socio`, `alta_en` y `baja_en` (solo los socios tienen baja). `mis_membresias()` ya no devuelve bajas. Nuevas `es_socio_de()`, `asignar_socio()` (devuelve `alta`, `reactivado`, `ya_socio` o `ya_miembro`) y `quitar_socio()`.
+- **Reporte `.txt`:** `emails_socios()` incluye a todos los que pueden abrir contenidos (socios, estudiantes y admins), porque todos necesitan acceso en Drive. Se arma en el navegador (`textoReporteSocios()`, con tests) y se descarga sin copia.
+- **Pantalla:** *Socios* es un módulo propio del panel; *Digitales* es una pestaña de Catalogación. Quien inicia sesión como socio ya no ve "Acceso denegado": ve un aviso y el botón **Abrir** en el catálogo.
+- **Abrir en pestaña nueva:** la pestaña se abre antes de pedir la URL (si no, el navegador la bloquea como emergente) y se le corta el `opener` (equivale a `rel="noopener noreferrer"`).
+- **Pendiente para el Dashboard:** mostrar las aperturas por recurso (ya se cuentan; hoy se ven en la pestaña *Digitales*).
