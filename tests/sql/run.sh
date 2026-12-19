@@ -75,4 +75,9 @@ aplicar supabase/migrations/20261201001400_008_faseD_digitales.sql
 aplicar supabase/migrations/20261201001400_008_faseD_digitales.sql   # idempotencia
 $P -f tests/sql/95-digitales-008.sql
 
+# Spec 008 fase C: lotes, recuento de inventario y faltantes.
+aplicar supabase/migrations/20261201001500_008_faseC_inventario.sql
+aplicar supabase/migrations/20261201001500_008_faseC_inventario.sql   # idempotencia
+$P -f tests/sql/97-inventario-008.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="

@@ -112,8 +112,11 @@ export const listarEjemplares = async (libroId) =>
   datos(await supabase.from('ejemplares').select('*').eq('libro_id', libroId).order('inventario')) || [];
 
 // El número de inventario lo asigna la base (correlativo por biblioteca).
-export const agregarEjemplares = async (libroId, cantidad, procedencia = 'compra', detalle = null) =>
-  datos(await supabase.rpc('agregar_ejemplares', { p_libro: libroId, p_cantidad: cantidad, p_procedencia: procedencia, p_detalle: detalle })) || [];
+// p_lote (fase C) solo se envía si hay lote: así la llamada sigue andando con la firma anterior.
+export const agregarEjemplares = async (libroId, cantidad, procedencia = 'compra', detalle = null, loteId = null) =>
+  datos(await supabase.rpc('agregar_ejemplares', {
+    p_libro: libroId, p_cantidad: cantidad, p_procedencia: procedencia, p_detalle: detalle, ...(loteId ? { p_lote: loteId } : {}),
+  })) || [];
 
 export const actualizarEjemplar = async (id, cambios) => datos(await supabase.from('ejemplares').update(cambios).eq('id', id));
 
