@@ -160,6 +160,11 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
               </button>
             )}
 
+            {session?.user?.email && (
+              <span className="text-xs text-primario-100 max-w-[180px] truncate" title={session.user.email}>
+                Conectado como {session.user.email}
+              </span>
+            )}
             {session && (
               <button
                 onClick={logout}
