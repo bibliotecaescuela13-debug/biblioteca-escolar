@@ -47,7 +47,7 @@ function LectorCamara({ onLeido, onCerrar, onError }) {
 }
 
 // Lector USB: escribe el código como un teclado y termina con Enter. El campo queda con foco.
-export function EscanerInventario({ onCodigo, ocupado, toastError }) {
+export function EscanerInventario({ onCodigo, ocupado, toastError, ayuda = "Disponible → abre el préstamo con ese ejemplar. Prestado → ofrece la devolución.", placeholder = "Escaneá o tipeá el inventario y Enter" }) {
   const [texto, setTexto] = useState('');
   const [camara, setCamara] = useState(false);
   const input = useRef(null);
@@ -83,7 +83,7 @@ export function EscanerInventario({ onCodigo, ocupado, toastError }) {
           value={texto}
           aria-busy={ocupado}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="Escaneá o tipeá el inventario y Enter"
+          placeholder={placeholder}
           aria-label="Inventario escaneado"
           inputMode="numeric"
           className="flex-1 min-w-[14rem] px-4 py-3 border-2 border-secundario-300 rounded-xl font-mono focus:border-secundario-500 focus:ring-2 focus:ring-secundario-200"
@@ -94,7 +94,7 @@ export function EscanerInventario({ onCodigo, ocupado, toastError }) {
           </button>
         )}
       </form>
-      <p className="text-xs text-gray-500">Disponible → abre el préstamo con ese ejemplar. Prestado → ofrece la devolución.</p>
+      <p className="text-xs text-gray-500">{ayuda}</p>
       {camara && <LectorCamara onLeido={leidoCamara} onCerrar={cerrarCamara} onError={toastError} />}
     </div>
   );

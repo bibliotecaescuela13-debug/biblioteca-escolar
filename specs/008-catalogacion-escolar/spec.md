@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🚧 En curso: fases A, B y D implementadas (2026-12-19); sigue C |
+| Estado | ✅ Completada (2026-12-19): fases A, B, D y C |
 | Fecha | 2026-12-19 |
 | Depende de | Spec 006 (`obras` compartidas), 005 (migraciones y CI), 004 (`useCrud`) |
 | Requisitos PRD | Amplía RF-02 y RF-15; nuevos RF-23 a RF-28 |
-| PR / commits | PR #32 (spec + fase A), PR #33 (fase B), fase D en PR aparte |
+| PR / commits | PR #32 (spec + fase A), #33 (fase B), #34 (fase D), fase C en PR aparte |
 
 ## 1. Contexto
 
@@ -164,8 +164,8 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [x] T7 Escaneo en Préstamos (USB + cámara) para prestar o devolver.
 
 **Fase C**
-- [ ] T8 Ingreso en serie por ISBN y lotes de donación; importación CSV de ejemplares.
-- [ ] T9 Bajas con motivo; recuento de inventario y faltantes; exportar libro de inventario.
+- [x] T8 Ingreso en serie por ISBN y lotes de donación; importación CSV de ejemplares.
+- [x] T9 Bajas con motivo; recuento de inventario y faltantes; exportar libro de inventario.
 
 **Fase D**
 - [x] T10 SQL: `recursos_digitales`, RLS pública restringida, RPC `abrir_recurso`.
@@ -173,7 +173,7 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [x] T12 OPAC: ficha unificada físico + digital, botón Abrir, ícono por formato; aperturas en el Dashboard.
 
 **Cierre**
-- [ ] T13 PRD (RF-23 a RF-28), AGENTS (modelo de datos, regla de stock recalculado), README de specs.
+- [x] T13 PRD (RF-23 a RF-28), AGENTS (modelo de datos, regla de stock recalculado), README de specs.
 
 ## 5. Criterios de aceptación
 
@@ -186,7 +186,7 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [x] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
 - [x] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
 - [x] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
-- [ ] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
+- [x] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
 - [x] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
 
 ## 6. Riesgos y rollback
@@ -246,3 +246,21 @@ Desvíos respecto del diseño, decididos al implementar:
 - **Pantalla:** *Socios* es un módulo propio del panel; *Digitales* es una pestaña de Catalogación. Quien inicia sesión como socio ya no ve "Acceso denegado": ve un aviso y el botón **Abrir** en el catálogo.
 - **Abrir en pestaña nueva:** la pestaña se abre antes de pedir la URL (si no, el navegador la bloquea como emergente) y se le corta el `opener` (equivale a `rel="noopener noreferrer"`).
 - **Pendiente para el Dashboard:** mostrar las aperturas por recurso (ya se cuentan; hoy se ven en la pestaña *Digitales*).
+
+## 11. Notas de implementación (fase C)
+
+- **Lotes de donación:** tabla `lotes` (donante, fecha, observaciones) y `ejemplares.lote_id`. `agregar_ejemplares()` suma `p_lote`: un ejemplar de un lote queda como donación, con el donante como detalle. La app manda `p_lote` solo cuando hay lote.
+- **Ingreso en serie:** se escanea el ISBN.
+  - Si el libro ya está en la biblioteca, se suma un ejemplar.
+  - Si no, se busca primero en el catálogo compartido y después en Google Books / Open Library; se revisa y se confirma con Enter.
+  - El foco vuelve al campo ISBN para el siguiente libro.
+- **Recuento:** `recuentos` (uno abierto por biblioteca) y `recuento_items`.
+  - `faltantes_recuento()` devuelve los ejemplares sin baja, sin préstamo abierto, ingresados antes del inicio y no escaneados.
+  - Un recuento cerrado no admite escaneos ni se reabre.
+  - Desde los faltantes se exporta un CSV o se da de baja por extravío.
+- **Importación CSV (R17):** actualiza `inventario_anterior` y `estado_fisico` de ejemplares existentes, por número de inventario. Funciona de ida y vuelta con el libro de inventario exportado.
+  - Es todo o nada.
+  - Acepta `;` de Excel.
+  - Quita el apóstrofo anti-fórmula de la exportación.
+  - El alta masiva de libros por CSV queda fuera: para eso está el ingreso en serie.
+- **Pendiente menor:** mostrar las aperturas de recursos digitales en el Dashboard (hoy se ven en Catalogación › Digitales).
