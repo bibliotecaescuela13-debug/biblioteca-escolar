@@ -54,6 +54,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase/migrations/20261201001400_008_faseD_digitales.sql` | Spec 008 fase D: rol `socio` (alta/baja), `recursos_digitales` (URL por columna protegida), `abrir_recurso()`, `url_recurso()`, `emails_socios()` |
 | `supabase/migrations/20261201001500_008_faseC_inventario.sql` | Spec 008 fase C: `lotes`, `recuentos`/`recuento_items`, `faltantes_recuento()`, `agregar_ejemplares(…, p_lote)` |
 | `supabase/migrations/20261201001600_010_invitaciones.sql` | Spec 010: `invitaciones` (rol por email antes del primer login), trigger `aplicar_invitaciones` en `auth.users` |
+| `supabase/migrations/20261201001700_010_quitar_handle_new_user.sql` | Quita el trigger viejo `handle_new_user` que bloqueaba toda alta de cuenta nueva |
 | `supabase/migrations/20261201001000_007_fase1_esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
 | `supabase/migrations/20261201001100_007_fase3_archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
 | `.github/workflows/ci.yml`, `eslint.config.js`, `.nvmrc` | CI (spec 005): lint, tests, build y SQL en cada PR; Node 22 |

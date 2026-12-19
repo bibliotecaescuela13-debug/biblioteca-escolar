@@ -26,6 +26,14 @@ Para asignar un rol (admin, estudiante o socio) hacía falta el `user_id` de `au
 - Pruebas: `tests/sql/98-invitaciones-010.sql`.
 - UI: en el panel de super admin y en Socios, las invitaciones aparecen como "invitación pendiente" con un botón para cancelarlas.
 
+## 3b. Corrección: alta de cuentas bloqueada
+
+En producción existía `handle_new_user()`, un resto de plantilla que nunca estuvo en el repo. Estaba colgada de un trigger en `auth.users` e insertaba en `usuarios (id, nombre_completo, rol)`, columnas que ya no existen. Por eso toda cuenta nueva fallaba con *"Database error saving new user"*, y desde febrero no se pudo crear ninguna.
+
+- `20261201001700_010_quitar_handle_new_user.sql` quita ese trigger (lo busca por nombre de función) y la función.
+- La prueba `99-alta-usuarios-010.sql` simula el trigger viejo y verifica que la migración lo quite.
+- `useAuth` ahora muestra el error que Supabase devuelve en la URL (`error_description`), en lugar de que parezca que la página solo se recargó.
+
 ## 4. Fuera de alcance
 
 - Enviar el correo de invitación. Por ahora el admin le pasa el link a la persona.
@@ -35,3 +43,4 @@ Para asignar un rol (admin, estudiante o socio) hacía falta el `user_id` de `au
 - [x] T1 Migración y pruebas SQL.
 - [x] T2 Panel de super admin: aviso de invitación y lista de pendientes.
 - [x] T3 Socios: invitación y lista de pendientes.
+- [x] T4 Quitar `handle_new_user` y mostrar los errores de login.
