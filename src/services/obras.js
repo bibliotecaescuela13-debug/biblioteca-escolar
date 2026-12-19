@@ -16,6 +16,8 @@ export function esIsbn(termino) {
 
 // Comodines de ILIKE escapados: buscar "50%" no debe traer todo.
 const escaparLike = (t) => t.replace(/[\\%_]/g, (c) => `\\${c}`);
+// En un filtro or() de PostgREST la coma y los paréntesis separan condiciones (se quitan) y * es el comodín.
+const sinSeparadores = (t) => escaparLike(t.replace(/[,()*]/g, ' ').trim());
 
 export async function buscarObras(termino) {
   const t = (termino || '').trim();
@@ -23,7 +25,7 @@ export async function buscarObras(termino) {
   let consulta = supabase.from('obras').select('id, titulo, autor, isbn, categoria, portada_url, cdu_clase, cdu, niveles, areas, materias, genero, tipo_material');
   consulta = esIsbn(t)
     ? consulta.eq('isbn', normalizarIsbn(t))
-    : consulta.ilike('titulo', `%${escaparLike(t)}%`).order('titulo').limit(8);
+    : consulta.or(`titulo.ilike.*${sinSeparadores(t)}*,autor.ilike.*${sinSeparadores(t)}*`).order('titulo').limit(8);
   const { data, error } = await consulta;
   if (error) throw error;
   return data || [];
