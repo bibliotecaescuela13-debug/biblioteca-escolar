@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Printer, Settings, Sparkles, Users, UserCheck, Video } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Printer, Settings, Sparkles, Users, UserCheck, Video, Wallet } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { ConfirmModal, ToastViewport } from './components/ui';
 import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components/layout';
@@ -11,7 +11,7 @@ import { ubicacionCompleta } from './services/biblioteca';
 import { permisosEn } from './lib/permisos';
 import { rutaBiblioteca } from './lib/rutas';
 import { PaginaNoEncontrada } from './pages/PaginaNoEncontrada';
-import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura, ModuloConfiguracion, ModuloGrupos, ModuloAgenda } from './modules';
+import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura, ModuloConfiguracion, ModuloGrupos, ModuloAgenda, ModuloCobro } from './modules';
 
 // Una biblioteca concreta (/b/:slug): catálogo público y, para sus admins, el panel (spec 006).
 export default function AppBiblioteca({ slug, navegar, onInicio }) {
@@ -96,7 +96,8 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
     { id: 'usuarios', label: 'Usuarios', icon: Users },
     { id: 'prestamos', label: 'Préstamos', icon: BookOpen },
-    { id: 'impresion', label: 'Impresión', icon: Printer },
+    { id: 'cobro', label: 'Impresión y cobro', icon: Wallet },
+    { id: 'impresion', label: 'Impresión (anterior)', icon: Printer },
     { id: 'video', label: 'Sala Video', icon: Video },
     { id: 'lectura', label: 'Lectura', icon: Sparkles },
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
@@ -263,6 +264,10 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
             toastError={toastError}
             confirmAction={confirmAction}
           />
+        )}
+
+        {isAdmin && activeModule === 'cobro' && (
+          <ModuloCobro bibliotecaId={bibliotecaId} toastSuccess={toastSuccess} toastError={toastError} />
         )}
 
         {isAdmin && activeModule === 'impresion' && (
