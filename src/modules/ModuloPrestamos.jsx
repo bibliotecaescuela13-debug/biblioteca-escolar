@@ -1,22 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { hoyIso } from '../lib/fechas';
 import { BookOpen } from 'lucide-react';
 import { actualizar, borrar, guardar } from '../services/escrituras';
 import { PRESTAMO_VACIO, filaPrestamo, formPrestamo } from '../services/formularios';
 import { useCrud } from '../hooks/useCrud';
+import { ejemplaresLibres, formatoInventario, mensajeCatalogo } from '../services/catalogo';
 import { ActionButtons, ModuleHeader, Input, Select, SubmitButton } from '../components/ui';
 
 export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onReload, toastSuccess, toastError, confirmAction }) {
   const crud = useCrud({ vacio: PRESTAMO_VACIO, onReload, toastSuccess, toastError, confirmAction });
-  const { showForm, setShowForm, editId, formData, campo, formRef, scrollToForm } = crud;
+  const { showForm, setShowForm, editId, formData, setFormData, campo, formRef, scrollToForm } = crud;
+  const [ejemplares, setEjemplares] = useState([]);
 
-  const librosDisponibles = libros.filter((l) => (l.cantidad_disponible ?? 0) > 0);
+  const enEdicion = prestamos.find((p) => p.id === editId);
+  const librosDisponibles = libros.filter((l) => (l.cantidad_disponible ?? 0) > 0 || l.id === enEdicion?.libro_id);
+
+  // Ejemplares libres del libro elegido (spec 008 R5); en una edición, también el que ya tiene el préstamo.
+  useEffect(() => {
+    if (!formData.libro_id) return setEjemplares([]);
+    let vigente = true;
+    ejemplaresLibres(formData.libro_id)
+      .then((libres) => {
+        if (!vigente) return;
+        const propio = enEdicion?.libro_id === formData.libro_id && enEdicion.ejemplar_id;
+        const lista = propio && !libres.some((e) => e.id === propio) ? [{ id: propio, inventario: null }, ...libres] : libres;
+        setEjemplares(lista);
+        setFormData((f) => (lista.some((e) => e.id === f.ejemplar_id) ? f : { ...f, ejemplar_id: lista[0]?.id || '' }));
+      })
+      .catch((err) => toastError(`No se cargaron los ejemplares: ${err.message}`));
+    return () => { vigente = false; };
+  }, [formData.libro_id, enEdicion, setFormData, toastError]);
 
   const save = (e) => {
     e.preventDefault();
     const { fila, error } = filaPrestamo(formData, { usuarios, libros, hoy: hoyIso(), editando: Boolean(editId) });
     if (error) return toastError(error);
-    crud.guardar(() => guardar('prestamos', editId, fila, bibliotecaId), { creado: 'Préstamo registrado.', actualizado: 'Préstamo actualizado.' });
+    if (!fila.ejemplar_id) return toastError('Ese libro no tiene ejemplares libres.');
+    crud.guardar(() => guardar('prestamos', editId, fila, bibliotecaId).catch((err) => { throw new Error(mensajeCatalogo(err)); }), { creado: 'Préstamo registrado.', actualizado: 'Préstamo actualizado.' });
   };
 
   const edit = (row) => crud.abrirEdicion(row.id, formPrestamo(row));
@@ -50,6 +70,13 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
               value={formData.libro_id}
               onChange={campo('libro_id')}
               options={[['', 'Seleccionar libro disponible...'], ...librosDisponibles.map((l) => [l.id, `${l.titulo} — ${l.autor || 'Sin autor'} `])]}
+            />
+            <Select
+              required
+              value={formData.ejemplar_id}
+              onChange={campo('ejemplar_id')}
+              aria-label="Ejemplar"
+              options={[['', formData.libro_id ? 'Sin ejemplares libres' : 'Elegí un libro primero'], ...ejemplares.map((e) => [e.id, e.inventario == null ? 'Ejemplar actual' : `Inventario ${formatoInventario(e.inventario)}${e.estado_fisico && e.estado_fisico !== 'bueno' ? ` (${e.estado_fisico})` : ''}`])]}
             />
             <Input
               required

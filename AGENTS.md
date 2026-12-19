@@ -35,7 +35,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
 | `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll`, `useCrud` (formulario + guardar/confirmar/ejecutar, spec 004) |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `escrituras.js` (crear/actualizar/borrar), `formularios.js` (fila ↔ formulario), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `impresiones.js` (impresión con cobro, cuenta corriente y pagos), `estadisticas.js` (dashboard por año lectivo, R22), `bookLookup.js` (Google Books / Open Library) |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `escrituras.js` (crear/actualizar/borrar), `formularios.js` (fila ↔ formulario), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `impresiones.js` (impresión con cobro, cuenta corriente y pagos), `estadisticas.js` (dashboard por año lectivo, R22), `catalogo.js` (spec 008: CDU, signatura, filtros del OPAC, ejemplares), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
@@ -49,6 +49,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase/migrations/20261201000800_006_fase3_recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
 | `supabase/migrations/20261201000900_006_fase3c_superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
 | `supabase/migrations/20261201001200_006_fase4_contraer.sql` | Spec 006 fase 4: quita `roles`, `mi_rol()`, `is_library_admin()` (→ `es_admin_de_alguna()`) y el default de `biblioteca_id` |
+| `supabase/migrations/20261201001300_008_faseA_catalogacion.sql` | Spec 008 fase A: CDU (`clases_cdu`), clasificación en `obras`, `ejemplares` con inventario correlativo, `prestamos.ejemplar_id`, stock recalculado |
 | `supabase/migrations/20261201001000_007_fase1_esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
 | `supabase/migrations/20261201001100_007_fase3_archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
 | `.github/workflows/ci.yml`, `eslint.config.js`, `.nvmrc` | CI (spec 005): lint, tests, build y SQL en cada PR; Node 22 |
@@ -56,14 +57,14 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Modelo de datos (resumen)
 
-`bibliotecas` · `membresias` (user_id, biblioteca_id, rol ∈ superadmin/admin/estudiante; sin fila = visitante; la tabla `roles` ya no existe) · `obras` (catálogo compartido) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · spec 007: `anios_lectivos`, `turnos`, `franjas_horarias`, `espacios`, `servicios`, `grupos`, `usos`, `tarifas`, `impresiones`, `pagos` (todo dato operativo lleva `anio_lectivo_id`) · `archivo_2026_*` (formato anterior, solo lectura).
+`bibliotecas` · `membresias` (user_id, biblioteca_id, rol ∈ superadmin/admin/estudiante; sin fila = visitante; la tabla `roles` ya no existe) · `obras` (catálogo compartido; clasificación CDU, niveles, áreas, materias, género, tipo) · `ejemplares` (inventario correlativo por biblioteca, bajas con motivo) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, ejemplar_id, usuario_id, estado ∈ activo/devuelto/vencido) · spec 007: `anios_lectivos`, `turnos`, `franjas_horarias`, `espacios`, `servicios`, `grupos`, `usos`, `tarifas`, `impresiones`, `pagos` (todo dato operativo lleva `anio_lectivo_id`) · `archivo_2026_*` (formato anterior, solo lectura).
 
 `usuario_nombre` y `libro_titulo` están desnormalizados a propósito (foto histórica del dato).
 
 ## Reglas invariantes (NO romper)
 
 1. **La seguridad vive en RLS, no en React.** Ocultar un botón no protege nada. Todo cambio de permisos se hace en SQL con políticas.
-2. **El stock lo maneja la base de datos.** Nunca enviar `cantidad_disponible` desde el cliente ni recalcularlo en JS; lo ajustan los triggers `actualizar_disponibilidad_libro` y `ajustar_disponibilidad_por_total`.
+2. **El stock lo maneja la base de datos.** Nunca enviar `cantidad_total` ni `cantidad_disponible` desde el cliente ni recalcularlo en JS: `recalcular_stock()` los calcula desde `ejemplares` (sin baja) y préstamos abiertos, y `proteger_stock_libro` ignora lo que mande el cliente (spec 008). Para sumar stock: `agregar_ejemplares()`; para quitar: baja del ejemplar.
 3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (sin default: un alta sin biblioteca falla) (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
 4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
 5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.

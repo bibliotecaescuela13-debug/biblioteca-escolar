@@ -9,11 +9,14 @@ const ORDEN = {
   libros: ['titulo', true],
 };
 
+// Los libros traen la clasificación de su obra (spec 008) para la ficha y los filtros del OPAC.
+const SELECT = { libros: '*, obras(cdu_clase, cdu, niveles, areas, materias, genero, tipo_material)' };
+
 const CONSULTAS = Object.fromEntries(
   Object.entries(ORDEN).map(([tabla, [columna, ascending]]) => [
     tabla,
     (bibliotecaId) =>
-      supabase.from(tabla).select('*').eq('biblioteca_id', bibliotecaId).order(columna, { ascending }),
+      supabase.from(tabla).select(SELECT[tabla] || '*').eq('biblioteca_id', bibliotecaId).order(columna, { ascending }),
   ]),
 );
 

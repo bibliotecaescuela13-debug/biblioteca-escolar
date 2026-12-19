@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Library, Lock } from 'lucide-react';
-import { borrar, guardar } from '../services/escrituras';
-import { LIBRO_VACIO, filaLibro, formLibro } from '../services/formularios';
+import { actualizar, borrar } from '../services/escrituras';
+import { LIBRO_VACIO, filaLibro, filaObra, formLibro } from '../services/formularios';
+import { PROCEDENCIAS, agregarEjemplares, cargarAreas, cargarMaterias, crearLibro, mensajeCatalogo, registrarMaterias, signaturaSugerida } from '../services/catalogo';
+import { FichaClasificacion } from '../components/catalogacion/FichaClasificacion';
+import { PanelEjemplares } from '../components/catalogacion/PanelEjemplares';
+import { ChipCdu } from '../components/catalogacion/ChipCdu';
 import { useCrud } from '../hooks/useCrud';
-import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, SubmitButton } from '../components/ui';
+import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, Select, SubmitButton } from '../components/ui';
 import { BuscadorObras } from '../components/catalogacion/BuscadorObras';
 import { actualizarObra, puedeEditarObra } from '../services/obras';
+
+// Solo los campos de clasificación de un formulario (al elegir una obra existente).
+const clasificacionDe = ({ cdu_clase, cdu, niveles, areas, materias, genero, tipo_material }) =>
+  ({ cdu_clase, cdu, niveles, areas, materias, genero, tipo_material });
 
 export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSuccess, toastError, confirmAction }) {
   const crud = useCrud({ vacio: LIBRO_VACIO, onReload, toastSuccess, toastError, confirmAction });
@@ -13,6 +21,15 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
   // Obra del catálogo compartido vinculada (spec 006 R16) y si esta cuenta puede editar su ficha (R18).
   const [obraId, setObraId] = useState(null);
   const [fichaEditable, setFichaEditable] = useState(true);
+  const [areas, setAreas] = useState([]);
+  const [materias, setMaterias] = useState([]);
+  const libroEditado = libros.find((l) => l.id === editId);
+
+  useEffect(() => {
+    Promise.all([cargarAreas(bibliotecaId), cargarMaterias(bibliotecaId)])
+      .then(([a, m]) => { setAreas(a); setMaterias(m); })
+      .catch((err) => toastError(`No se cargaron áreas y materias: ${err.message}`));
+  }, [bibliotecaId, toastError]);
 
   const cerrarFormulario = () => {
     setObraId(null);
@@ -22,19 +39,35 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
 
   const save = async (e) => {
     e.preventDefault();
-    const fila = filaLibro(formData, { editando: Boolean(editId), obraId });
+    const form = { ...formData, signatura: formData.signatura || signaturaSugerida(formData) };
+    const fila = filaLibro(form, { editando: Boolean(editId), obraId });
+    const obra = filaObra(form);
     const ok = await crud.guardar(async () => {
-      await guardar('libros', editId, fila, bibliotecaId);
-      // La ficha de la obra sigue a su único ejemplar; si es compartida, no se toca (R18).
-      if (editId && obraId && fichaEditable) {
+      let idObra = obraId;
+      let editable = fichaEditable;
+      if (editId) {
+        await actualizar('libros', editId, fila);
+      } else {
+        const cantidad = parseInt(form.cantidad_total, 10) || 1;
+        const creado = await crearLibro(fila, bibliotecaId);
+        await agregarEjemplares(creado.id, cantidad, form.procedencia);
+        idObra = creado.obra_id;
+        // Obra nueva (la creó el trigger) o propia: se puede clasificar; si es compartida, no (R18).
+        editable = await puedeEditarObra(idObra).catch(() => false);
+      }
+      if (idObra && editable) {
         try {
-          await actualizarObra(obraId, fila);
+          await actualizarObra(idObra, obra);
+          await registrarMaterias(bibliotecaId, obra.materias);
         } catch (err) {
           toastError(`El libro se guardó, pero no la ficha compartida: ${err.message}`);
         }
       }
     }, { creado: 'Libro agregado.', actualizado: 'Libro actualizado.' });
-    if (ok) cerrarFormulario();
+    if (ok) {
+      cerrarFormulario();
+      cargarMaterias(bibliotecaId).then(setMaterias).catch(() => {});
+    }
   };
 
   const aplicarObra = (libro, idObra) => {
@@ -47,6 +80,10 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
       isbn: libro.isbn || prev.isbn,
       categoria: libro.categoria || prev.categoria,
       portada_url: libro.portada_url || prev.portada_url,
+      ...(idObra ? clasificacionDe(formLibro({ obras: libro })) : {}),
+      cantidad_total: prev.cantidad_total,
+      procedencia: prev.procedencia,
+      ubicacion: prev.ubicacion,
     }));
   };
 
@@ -66,7 +103,11 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
   };
 
   const remove = (id) =>
-    crud.confirmarY({ title: 'Eliminar libro', text: 'Esta acción removerá el libro del catálogo.', confirmText: 'Sí, eliminar' }, () => borrar('libros', id), 'Libro eliminado.');
+    crud.confirmarY(
+      { title: 'Eliminar libro', text: 'Solo se puede eliminar un libro sin ejemplares ni préstamos. Si tiene, dalos de baja.', confirmText: 'Sí, eliminar' },
+      () => borrar('libros', id).catch((err) => { throw new Error(mensajeCatalogo(err)); }),
+      'Libro eliminado.',
+    );
 
   return (
     <section className="space-y-6">
@@ -81,8 +122,8 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
                 <Lock className="w-4 h-4 mt-0.5 shrink-0" />
                 <p>
                   {editId
-                    ? 'Ficha compartida con otra biblioteca: solo el super admin puede cambiar título, autor, ISBN, categoría o portada. Acá podés editar la ubicación y la cantidad.'
-                    : 'Usando la ficha del catálogo compartido. Completá la ubicación y la cantidad de este ejemplar.'}
+                    ? 'Ficha compartida con otra biblioteca: solo el super admin puede cambiar la ficha y la clasificación. Acá podés editar la ubicación, la signatura y los ejemplares.'
+                    : 'Usando la ficha del catálogo compartido. Completá la ubicación y la cantidad de ejemplares.'}
                   {!editId && (
                     <button type="button" onClick={desvincular} className="ml-1 underline font-semibold">Cargar una ficha propia</button>
                   )}
@@ -95,7 +136,12 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
               <Input value={formData.isbn} onChange={campo('isbn')} disabled={!fichaEditable} placeholder="ISBN" />
               <Input value={formData.categoria} onChange={campo('categoria')} disabled={!fichaEditable} placeholder="Categoría" />
               <Input value={formData.ubicacion} onChange={campo('ubicacion')} placeholder="Ubicación" />
-              <Input type="number" min="1" value={formData.cantidad_total} onChange={campo('cantidad_total')} placeholder="Cantidad" />
+              {!editId && (
+                <div className="flex gap-2">
+                  <Input type="number" min="1" max="200" value={formData.cantidad_total} onChange={campo('cantidad_total')} placeholder="Ejemplares" title="Cantidad de ejemplares" className="w-28" />
+                  <Select value={formData.procedencia} onChange={campo('procedencia')} options={PROCEDENCIAS.filter(([v]) => v !== 'desconocida')} className="flex-1" />
+                </div>
+              )}
               <Input value={formData.portada_url} onChange={campo('portada_url')} disabled={!fichaEditable} placeholder="URL de portada" className="md:col-span-2" />
               {formData.portada_url && (
                 <div className="md:col-span-1 flex items-center">
@@ -103,14 +149,19 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
                 </div>
               )}
             </FormGrid>
+            <FichaClasificacion formData={formData} setFormData={setFormData} campo={campo} areas={areas} materias={materias} editable={fichaEditable} />
             <SubmitButton>{editId ? 'Guardar cambios' : 'Guardar libro'}</SubmitButton>
           </form>
+          {libroEditado && (
+            <PanelEjemplares libro={libroEditado} onCambio={onReload} toastSuccess={toastSuccess} toastError={toastError} confirmAction={confirmAction} />
+          )}
         </div>
       )}
 
       <SimpleTable
-        headers={['Título', 'Autor', 'ISBN', 'Stock', 'Acciones']}
+        headers={['Signatura', 'Título', 'Autor', 'ISBN', 'Stock', 'Acciones']}
         rows={libros.map((l) => [
+          <span key="s" className="flex items-center gap-1 font-mono text-sm"><ChipCdu clase={l.obras?.cdu_clase} />{l.signatura || ''}</span>,
           l.titulo,
           l.autor || '-',
           l.isbn || '-',

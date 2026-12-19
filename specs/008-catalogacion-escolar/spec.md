@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ✅ Aprobada (2026-12-19); implementación por fases A → B → D → C |
+| Estado | 🚧 En curso: fase A implementada (2026-12-19); siguen B → D → C |
 | Fecha | 2026-12-19 |
 | Depende de | Spec 006 (`obras` compartidas), 005 (migraciones y CI), 004 (`useCrud`) |
 | Requisitos PRD | Amplía RF-02 y RF-15; nuevos RF-23 a RF-28 |
-| PR / commits | — |
+| PR / commits | PR #32 (spec + fase A) |
 
 ## 1. Contexto
 
@@ -153,11 +153,11 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 ## 4. Tareas
 
 **Fase A**
-- [ ] T1 SQL: columnas de clasificación en `obras`, `signatura` en `libros`, `ejemplares`, `prestamos.ejemplar_id`, triggers de stock recalculado, listas controladas, RLS.
-- [ ] T2 SQL: migración de datos (R11) con verificación de stock + tests en `tests/sql/90-catalogacion-008.sql`.
-- [ ] T3 Ficha de obra con CDU, signatura y datos pedagógicos; pestaña Ejemplares (alta con correlativo, estado, procedencia).
-- [ ] T4 Préstamos: elegir ejemplar.
-- [ ] T5 OPAC: filtros nuevos.
+- [x] T1 SQL: columnas de clasificación en `obras`, `signatura` en `libros`, `ejemplares`, `prestamos.ejemplar_id`, triggers de stock recalculado, listas controladas, RLS.
+- [x] T2 SQL: migración de datos (R11) con verificación de stock + tests en `tests/sql/90-catalogacion-008.sql`.
+- [x] T3 Ficha de obra con CDU, signatura y datos pedagógicos; pestaña Ejemplares (alta con correlativo, estado, procedencia).
+- [x] T4 Préstamos: elegir ejemplar.
+- [x] T5 OPAC: filtros nuevos.
 
 **Fase B**
 - [ ] T6 Etiquetas de lomo y de código de barras (A4, impresión).
@@ -177,23 +177,23 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 
 ## 5. Criterios de aceptación
 
-- [ ] CA1 Tras la migración, cada libro tiene tantos ejemplares como `cantidad_total` y el stock recalculado coincide con el anterior. Consulta de verificación: 0 diferencias.
-- [ ] CA2 Prestar el ejemplar 0042 dos veces a la vez: la segunda vez falla (índice único), con mensaje claro.
-- [ ] CA3 Dar de baja un ejemplar baja `cantidad_total` en 1; el ejemplar sigue en el libro de inventario con su motivo.
-- [ ] CA4 *Martín Fierro* (CDU `82-1`, autor Hernández) muestra la signatura `82-1 HER m` con el color de la clase 8.
-- [ ] CA4b Dos altas de ejemplares simultáneas en la misma biblioteca reciben números distintos y consecutivos; otra biblioteca arranca en 000001.
+- [x] CA1 Tras la migración, cada libro tiene tantos ejemplares como `cantidad_total` y el stock recalculado coincide con el anterior. Consulta de verificación: 0 diferencias.
+- [x] CA2 Prestar el ejemplar 0042 dos veces a la vez: la segunda vez falla (índice único), con mensaje claro.
+- [x] CA3 Dar de baja un ejemplar baja `cantidad_total` en 1; el ejemplar sigue en el libro de inventario con su motivo.
+- [x] CA4 *Martín Fierro* (CDU `82-1`, autor Hernández) muestra la signatura `82-1 HER m` con el color de la clase 8.
+- [x] CA4b Dos altas de ejemplares simultáneas en la misma biblioteca reciben números distintos y consecutivos; otra biblioteca arranca en 000001.
 - [ ] CA5 En el OPAC, "2.º ciclo + Ciencias Naturales" devuelve libros y recursos digitales juntos.
 - [ ] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
 - [ ] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
 - [ ] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
 - [ ] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
-- [ ] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
+- [x] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
 
 ## 6. Riesgos y rollback
 
 | Riesgo | Mitigación |
 |---|---|
-| La migración de ejemplares desincroniza el stock | Verificación en la misma transacción: si no coincide, aborta. Prueba antes con datos reales copiados (CSV) en el Postgres local |
+| La migración de ejemplares desincroniza el stock | El stock pasa a recalcularse desde los hechos; las diferencias con el valor anterior se corrigen y quedan en `correcciones_stock_008` (solo super admin). Aborta sin tocar nada si un libro tiene más préstamos abiertos que ejemplares |
 | Números de inventario reales distintos de los provisorios | Prefijo `P-` evidente + importación CSV de reemplazo |
 | Préstamos viejos sin ejemplar | `ejemplar_id` nullable: los históricos quedan como están |
 | Enlaces a material ilegal | Solo admins cargan; aviso en el formulario; solo socios acceden |
@@ -217,3 +217,15 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
    - B (lector y etiquetas) acelera el día a día enseguida.
    - D (digitales para socios) es el plus.
    - C (lotes, bajas, recuento) es administración de fondo, útil sobre todo al fin de año.
+
+## 8. Notas de implementación (fase A)
+
+Desvíos respecto del diseño, decididos al implementar:
+
+- **Signatura:** la calcula la app (`signaturaSugerida()` en `src/services/catalogo.js`, con tests) cuando queda vacía, y se guarda en `libros.signatura`. No hay trigger.
+- **Bajas de ejemplares** se adelantaron a la fase A (motivo obligatorio; no se deshacen; un ejemplar prestado solo se da de baja por extravío o no devuelto). Los ejemplares no se borran.
+- **Stock recalculado:** `recalcular_stock(libro)` = ejemplares sin baja − préstamos no devueltos con ejemplar. El trigger `proteger_stock_libro` ignora cualquier stock que mande el cliente. `ajustar_disponibilidad_por_total` quedó sin efecto.
+- **Migración:** si el stock recalculado difiere del anterior, se corrige y se registra en `correcciones_stock_008` en vez de abortar. Solo aborta si un libro tiene más préstamos abiertos que ejemplares.
+- **Ejemplares migrados:** procedencia `desconocida`, fecha de ingreso = alta del libro; cada préstamo abierto recibe el primer ejemplar libre.
+- **Préstamos:** se elige el ejemplar libre; el índice único parcial impide prestarlo dos veces.
+- `useFeedback` ahora devuelve funciones estables (`useCallback`) para poder usarlas en efectos.
