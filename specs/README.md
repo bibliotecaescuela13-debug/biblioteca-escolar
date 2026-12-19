@@ -42,3 +42,4 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 | 008 | [Catalogación escolar: ejemplares, clasificación y recursos digitales](008-catalogacion-escolar/spec.md) | ✅ Completada | Alta |
 | 009 | [Préstamos vencidos por curso y aperturas digitales](009-vencidos-y-aperturas/spec.md) | ✅ Completada | Media |
 | 010 | [Invitaciones pendientes](010-invitaciones/spec.md) | ✅ Completada | Alta |
+| 011 | [Catalogador rápido](011-catalogador-rapido/spec.md) | ✅ Completada (fase 1) | Alta |
