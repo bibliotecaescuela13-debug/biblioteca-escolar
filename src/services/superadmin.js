@@ -42,8 +42,17 @@ export async function guardarBiblioteca(id, fila) {
   if (error) throw error;
 }
 
+// Devuelve true si quedó asignado y false si quedó como invitación pendiente (spec 010).
 export async function asignarMiembro(email, bibliotecaId, rol) {
-  const { error } = await supabase.rpc('asignar_membresia', { p_email: email, p_biblioteca: bibliotecaId, p_rol: rol });
+  const { data, error } = await supabase.rpc('asignar_membresia', { p_email: email, p_biblioteca: bibliotecaId, p_rol: rol });
+  if (error) throw error;
+  return data !== null;
+}
+
+// Invitaciones pendientes (spec 010): el super admin ve todas; el admin, las de socio de su biblioteca.
+export const listarInvitaciones = async () => sinError(await supabase.rpc('invitaciones_pendientes'));
+export async function cancelarInvitacion(id) {
+  const { error } = await supabase.rpc('cancelar_invitacion', { p_id: id });
   if (error) throw error;
 }
 

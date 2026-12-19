@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Info, UserPlus, BadgeCheck } from 'lucide-react';
 import { Input } from '../components/ui';
 import { hoyIso } from '../lib/fechas';
+import { cancelarInvitacion, listarInvitaciones } from '../services/superadmin';
 import { MENSAJE_SOCIO, asignarSocio, descargarTexto, listarSocios, quitarSocio, textoReporteSocios } from '../services/digitales';
 
 const ROL = { socio: 'Socio/a', estudiante: 'Estudiante', admin: 'Admin' };
@@ -11,12 +12,15 @@ const fecha = (ts) => (ts ? new Date(ts).toLocaleDateString('es-AR') : '—');
 // (Ley 25.326): se leen de la base solo para el admin y el .txt se arma en el navegador, sin copia.
 export function ModuloSocios({ bibliotecaId, slug, toastSuccess, toastError, confirmAction }) {
   const [socios, setSocios] = useState([]);
+  const [invitados, setInvitados] = useState([]);
   const [email, setEmail] = useState('');
   const [desde, setDesde] = useState('');
 
   const cargar = useCallback(async () => {
     try {
-      setSocios(await listarSocios(bibliotecaId));
+      const [ss, inv] = await Promise.all([listarSocios(bibliotecaId), listarInvitaciones()]);
+      setSocios(ss);
+      setInvitados(inv.filter((i) => i.biblioteca_id === bibliotecaId && i.rol === 'socio'));
     } catch (err) {
       toastError(`No se cargaron los socios: ${err.message}`);
     }
@@ -29,6 +33,18 @@ export function ModuloSocios({ bibliotecaId, slug, toastSuccess, toastError, con
       const resultado = await asignarSocio(bibliotecaId, email);
       toastSuccess(MENSAJE_SOCIO[resultado] || 'Listo.');
       setEmail('');
+      cargar();
+    } catch (err) {
+      toastError(err.message);
+    }
+  };
+
+  const cancelar = async (i) => {
+    const ok = await confirmAction({ title: 'Cancelar invitación', text: `${i.email} no será socio/a al entrar.`, confirmText: 'Sí, cancelar' });
+    if (!ok) return;
+    try {
+      await cancelarInvitacion(i.id);
+      toastSuccess('Invitación cancelada.');
       cargar();
     } catch (err) {
       toastError(err.message);
@@ -76,7 +92,7 @@ export function ModuloSocios({ bibliotecaId, slug, toastSuccess, toastError, con
             <UserPlus className="w-4 h-4" /> Dar de alta
           </button>
         </div>
-        <p className="text-xs text-gray-500">La persona tiene que haber iniciado sesión con Google en la app al menos una vez.</p>
+        <p className="text-xs text-gray-500">Si la persona nunca entró a la app, queda invitada: será socia apenas inicie sesión con Google.</p>
       </form>
 
       <div className="bg-white rounded-2xl shadow-xl p-6 space-y-3 border-l-8 border-secundario-500">
@@ -115,6 +131,16 @@ export function ModuloSocios({ bibliotecaId, slug, toastSuccess, toastError, con
                   {s.rol === 'socio' ? (
                     <button type="button" onClick={() => baja(s)} className="px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold">Dar de baja</button>
                   ) : <span className="text-xs text-gray-500">Acceso por su rol</span>}
+                </td>
+              </tr>
+            ))}
+            {invitados.map((i) => (
+              <tr key={i.id} className="border-b bg-gray-50 text-gray-600">
+                <td className="px-4 py-2">{i.email}</td>
+                <td className="px-4 py-2">Invitación pendiente</td>
+                <td className="px-4 py-2">{fecha(i.creada_en)}</td>
+                <td className="px-4 py-2">
+                  <button type="button" onClick={() => cancelar(i)} className="px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold">Cancelar</button>
                 </td>
               </tr>
             ))}

@@ -80,4 +80,9 @@ aplicar supabase/migrations/20261201001500_008_faseC_inventario.sql
 aplicar supabase/migrations/20261201001500_008_faseC_inventario.sql   # idempotencia
 $P -f tests/sql/97-inventario-008.sql
 
+# Spec 010: invitaciones pendientes.
+aplicar supabase/migrations/20261201001600_010_invitaciones.sql
+aplicar supabase/migrations/20261201001600_010_invitaciones.sql   # idempotencia
+$P -f tests/sql/98-invitaciones-010.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="
