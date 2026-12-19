@@ -4,7 +4,7 @@ Guía para cualquier asistente (Claude Code, Codex, Copilot, Cursor…) que trab
 
 ## Qué es
 
-SPA de gestión para una **biblioteca escolar argentina**: catálogo público (OPAC), préstamos, usuarios, impresiones, sala de video, promoción de lectura y dashboard. Idioma del dominio, la UI y la documentación: **español (rioplatense)**.
+SPA de gestión para **bibliotecas escolares argentinas** (multi-biblioteca): catálogo público (OPAC), préstamos, usuarios, agenda de espacios (sala de video, lectura), impresión con cobro y dashboard por año lectivo. Idioma del dominio, la UI y la documentación: **español (rioplatense)**.
 
 Producto y requisitos: [`PRD.md`](PRD.md). Cambios: [`specs/`](specs/README.md).
 
@@ -64,7 +64,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
 4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
 5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
-6. **Impresiones y pagos no se editan ni se borran**: se anulan con motivo. El importe lo calcula la base. Un año lectivo cerrado es de solo lectura.
+6. **Todo dato operativo nuevo lleva `anio_lectivo_id`**; un año cerrado y el `archivo_2026_*` son de solo lectura. **Impresiones y pagos no se editan ni se borran**: se anulan con motivo. El importe lo calcula la base. Un año lectivo cerrado es de solo lectura.
 7. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
 
 ## Flujo de trabajo (Spec-Driven Development)
