@@ -39,3 +39,4 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 | 005 | [Migraciones versionadas y CI](005-migraciones-y-ci/spec.md) | ✅ Implementada | — |
 | 006 | [Multi-biblioteca con super admin](006-multi-biblioteca/spec.md) | ✅ Implementada | — |
 | 007 | [Registro y reserva estandarizados de servicios](007-registro-servicios/spec.md) | ✅ Implementada | — |
+| 008 | [Catalogación escolar: ejemplares, clasificación y recursos digitales](008-catalogacion-escolar/spec.md) | 📝 Propuesta | Alta |
