@@ -9,3 +9,4 @@ export { ModuloLectura } from './ModuloLectura';
 export { ModuloConfiguracion } from './ModuloConfiguracion';
 export { ModuloGrupos } from './ModuloGrupos';
 export { ModuloAgenda } from './ModuloAgenda';
+export { ModuloCobro } from './ModuloCobro';

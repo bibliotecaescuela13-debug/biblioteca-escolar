@@ -38,4 +38,4 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 | 004 | [Modularización del frontend](004-modularizacion-frontend/spec.md) | 🟡 Parcial (falta `useCrud`) | Media |
 | 005 | [Migraciones versionadas y CI](005-migraciones-y-ci/spec.md) | 📝 Propuesta | Media |
 | 006 | [Multi-biblioteca con super admin](006-multi-biblioteca/spec.md) | 🔨 En curso (fase 3 completa; falta fase 4) | Alta |
-| 007 | [Registro y reserva estandarizados de servicios](007-registro-servicios/spec.md) | 🔨 En curso (falta Impresión y Dashboard) | Alta (antes de marzo 2027) |
+| 007 | [Registro y reserva estandarizados de servicios](007-registro-servicios/spec.md) | 🔨 En curso (falta Dashboard y archivado) | Alta (antes de marzo 2027) |

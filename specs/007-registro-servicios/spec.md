@@ -168,7 +168,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T6 Pantalla Configuración. *(año lectivo, turnos y franjas, espacios, servicios, precios y tope)*
 - [x] T7 Pantalla Grupos con copia del año anterior. *(grado +1, nombre recalculado si era automático, sin docentes, se destildan los que egresan)*
 - [x] T8 Agenda semanal. *(por espacio, lunes a viernes; franjas libres como atajos + otro horario; pendiente de confirmar, realizado, no vino, cancelar)*
-- [ ] T9 Impresión con cobro y cuenta corriente.
+- [x] T9 Impresión con cobro y cuenta corriente (`ModuloCobro`, `services/impresiones.js`). La pantalla vieja queda como "Impresión (anterior)" hasta T4.
 - [ ] T10 Dashboard por año lectivo y exportaciones.
 - [ ] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
 
