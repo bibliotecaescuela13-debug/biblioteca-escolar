@@ -77,7 +77,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RNF-04 | Rendimiento | Primera carga del panel admin < 3 s con 5 000 registros |
 | RNF-05 | Usabilidad | Responsive; utilizable en la PC de la biblioteca y en celular |
 | RNF-06 | Costo | Operable en planes gratuitos (Supabase Free + Netlify/Vercel) |
-| RNF-07 | Mantenibilidad | Cada cambio tiene spec; build verificado en CI |
+| RNF-07 | Mantenibilidad | Cada cambio tiene spec; lint, tests, build y pruebas SQL verificados en CI (spec 005) |
 
 ## 6. Restricciones técnicas
 

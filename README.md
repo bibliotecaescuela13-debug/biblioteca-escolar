@@ -36,7 +36,7 @@ Sistema modular para gestión de servicios anexos de biblioteca escolar: impresi
 
 3. **Ejecutar el schema SQL**
    - En el proyecto, ve a **SQL Editor** (menú lateral)
-   - Abre el archivo `supabase-schema.sql` de este proyecto
+   - Abre el archivo `supabase/migrations/20261201000100_esquema_base.sql` de este proyecto
    - Copia todo el contenido
    - Pégalo en el editor SQL de Supabase
    - Click en **Run** (abajo a la derecha)

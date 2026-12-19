@@ -1,6 +1,6 @@
 -- Spec 006 — Multi-biblioteca. FASE 2: POLÍTICAS.
 --
--- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase-migration-006-fase1-expandir.sql.
+-- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase/migrations/20261201000600_006_fase1_expandir.sql.
 -- Idempotente: se puede volver a ejecutar sin efectos secundarios.
 --
 -- Qué hace:

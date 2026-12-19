@@ -6,7 +6,7 @@
 ```
 1. Ir a supabase.com → Crear cuenta
 2. New Project → Nombre: "biblioteca-escolar"
-3. SQL Editor → Pegar contenido de supabase-schema.sql → Run
+3. SQL Editor → Pegar contenido de supabase/migrations/20261201000100_esquema_base.sql → Run
 4. Settings → API → Copiar:
    - Project URL
    - anon public key
@@ -88,7 +88,7 @@ npm run dev
 ## ¿Necesitas Módulo de Libros?
 
 Cuando lo necesites:
-1. Ejecuta `supabase-libros-schema.sql` en Supabase
+1. Ejecuta `supabase/migrations/20261201000200_libros_prestamos.sql` en Supabase
 2. Avísame para agregar los componentes React
 3. Listo para catálogo + préstamos
 

@@ -1,5 +1,5 @@
 -- Spec 003 — Roles en base de datos.
--- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase-migration-security-loans.sql.
+-- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase/migrations/20261201000300_seguridad_prestamos.sql.
 -- Idempotente: se puede volver a ejecutar sin efectos secundarios.
 -- Todo en una transacción: si la semilla no encuentra al admin, no se cambia is_library_admin()
 -- y nadie queda sin acceso.
