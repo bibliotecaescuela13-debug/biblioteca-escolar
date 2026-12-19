@@ -41,19 +41,20 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
 | `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
-| `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003) |
+| `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003; histórico: sus objetos se quitan en la fase 4 de la 006) |
 | `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
 | `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
 | `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
 | `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
 | `supabase-migration-006-fase3c-superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
+| `supabase-migration-006-fase4-contraer.sql` | Spec 006 fase 4: quita `roles`, `mi_rol()`, `is_library_admin()` (→ `es_admin_de_alguna()`) y el default de `biblioteca_id` |
 | `supabase-migration-007-fase1-esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
 | `supabase-migration-007-fase3-archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
 
-`roles` (user_id → auth.users, rol ∈ admin/estudiante; sin fila = visitante) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · spec 007: `anios_lectivos`, `turnos`, `franjas_horarias`, `espacios`, `servicios`, `grupos`, `usos`, `tarifas`, `impresiones`, `pagos` (todo dato operativo lleva `anio_lectivo_id`) · `archivo_2026_*` (formato anterior, solo lectura).
+`bibliotecas` · `membresias` (user_id, biblioteca_id, rol ∈ superadmin/admin/estudiante; sin fila = visitante; la tabla `roles` ya no existe) · `obras` (catálogo compartido) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · spec 007: `anios_lectivos`, `turnos`, `franjas_horarias`, `espacios`, `servicios`, `grupos`, `usos`, `tarifas`, `impresiones`, `pagos` (todo dato operativo lleva `anio_lectivo_id`) · `archivo_2026_*` (formato anterior, solo lectura).
 
 `usuario_nombre` y `libro_titulo` están desnormalizados a propósito (foto histórica del dato).
 
@@ -61,7 +62,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 1. **La seguridad vive en RLS, no en React.** Ocultar un botón no protege nada. Todo cambio de permisos se hace en SQL con políticas.
 2. **El stock lo maneja la base de datos.** Nunca enviar `cantidad_disponible` desde el cliente ni recalcularlo en JS; lo ajustan los triggers `actualizar_disponibilidad_libro` y `ajustar_disponibilidad_por_total`.
-3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
+3. **Toda lectura filtra y toda alta lleva `biblioteca_id`** (sin default: un alta sin biblioteca falla) (`cargarTablas(t, id)`, `conBiblioteca(filas, id)`).
 4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
 5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
 6. **Todo dato operativo nuevo lleva `anio_lectivo_id`**; un año cerrado y el `archivo_2026_*` son de solo lectura. **Impresiones y pagos no se editan ni se borran**: se anulan con motivo. El importe lo calcula la base. Un año lectivo cerrado es de solo lectura.

@@ -29,7 +29,6 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 
 ### No-objetivos
 
-- Multi-escuela / multi-tenant. *(en revisión: ver spec 006 — Multi-biblioteca)*
 - Pagos en línea por impresiones.
 - App móvil nativa.
 
@@ -56,13 +55,17 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RF-09 | Lectura | ~~Gestión de talleres, clubes, eventos, presentaciones~~ | 🗄️ Reemplazado por RF-18/19 (spec 007) |
 | RF-10 | Dashboard | Estadísticas por año lectivo (usos por servicio, grupo, docente y espacio; impresiones por mes; deudas) | ✅ (spec 007) |
 | RF-11 | Exportación | CSV por módulo, seguro ante inyección de fórmulas | ✅ (spec 002) |
+| RF-13 | Multi-biblioteca | Cada biblioteca con su URL (`/b/:slug`), tema, logo y datos aislados por RLS | ✅ (spec 006) |
+| RF-14 | Super admin | Alta y desactivación de bibliotecas, asignación de admins, totales sin datos personales | ✅ (spec 006) |
+| RF-15 | Catálogo compartido | Una ficha de obra por ISBN para todas las bibliotecas; cada una con sus ejemplares y stock | ✅ (spec 006) |
+| RF-16 | Roles | Roles por biblioteca en `membresias` (admin, estudiante); visitante sin fila | ✅ (spec 006) |
 | RF-17 | Configuración | Año lectivo (uno abierto; cerrado = solo lectura), turnos y franjas, espacios, servicios, tarifas y tope de deuda por biblioteca | ✅ (spec 007) |
 | RF-18 | Grupos | Grupos por año lectivo con docente a cargo y copia desde el año anterior | ✅ (spec 007) |
 | RF-19 | Agenda | Reserva y registro de usos por espacio, sin superposición (la base lo impide), responsable siempre docente | ✅ (spec 007) |
 | RF-20 | Impresión | Alta con importe calculado por la base según tarifa vigente; sin cargo con motivo; anulación con motivo | ✅ (spec 007) |
 | RF-21 | Cobro | Cuenta corriente de docentes (sin corte anual), pagos y tope de deuda | ✅ (spec 007) |
 | RF-22 | Archivo | Datos del formato anterior (2026) de solo lectura, consultables y exportables | ✅ (spec 007) |
-| RF-12 | Roles | Admin(s) definidos en base de datos, no en código | 🧪 (spec 003, SQL aplicado, falta deploy) |
+| RF-12 | Roles | Admin(s) definidos en base de datos, no en código | ✅ (spec 003; desde spec 006 en `membresias`) |
 
 ## 5. Requisitos no funcionales
 
