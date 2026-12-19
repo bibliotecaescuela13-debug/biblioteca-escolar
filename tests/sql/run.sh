@@ -8,41 +8,60 @@ cd "$(dirname "$0")/../.."
 DB=biblioteca_test
 psql -q -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB"
 P="psql -q -v ON_ERROR_STOP=1 -d $DB"
+
+# Aplica un archivo ocultando los NOTICE, pero falla si psql falla (antes el "|| true" lo tapaba).
+aplicar() {
+  local salida
+  if ! salida=$($P -f "$1" 2>&1); then echo "$salida"; echo "FALLA aplicando $1"; exit 1; fi
+  echo "$salida" | grep -v NOTICE || true
+}
+
+# R1 (spec 005): el esquema se recrea desde cero aplicando supabase/migrations/*.sql en orden.
+LIMPIA=biblioteca_limpia
+psql -q -v ON_ERROR_STOP=1 -c "drop database if exists $LIMPIA" -c "create database $LIMPIA"
+psql -q -v ON_ERROR_STOP=1 -d $LIMPIA -f tests/sql/00-stub-supabase.sql
+for f in supabase/migrations/*.sql; do
+  if ! salida=$(psql -q -v ON_ERROR_STOP=1 -d $LIMPIA -f "$f" 2>&1); then echo "$salida"; echo "FALLA R1 en $f"; exit 1; fi
+done
+echo "OK R1: esquema recreado desde cero ($(ls supabase/migrations/*.sql | wc -l) migraciones)"
+psql -q -c "drop database $LIMPIA"
 $P -f tests/sql/00-stub-supabase.sql
-for f in supabase-schema.sql supabase-libros-schema.sql supabase-migration-security-loans.sql \
-         supabase-migration-roles.sql supabase-migration-vista-segura.sql; do
-  $P -f "$f" 2>&1 | grep -v NOTICE || true
+for f in supabase/migrations/20261201000100_esquema_base.sql supabase/migrations/20261201000200_libros_prestamos.sql supabase/migrations/20261201000300_seguridad_prestamos.sql \
+         supabase/migrations/20261201000400_roles_003.sql supabase/migrations/20261201000500_vista_segura.sql; do
+  aplicar "$f"
 done
 $P -f tests/sql/10-datos-ejemplo.sql
-$P -f supabase-migration-006-fase1-expandir.sql 2>&1 | grep -v NOTICE || true
-$P -f supabase-migration-006-fase1-expandir.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+aplicar supabase/migrations/20261201000600_006_fase1_expandir.sql
+aplicar supabase/migrations/20261201000600_006_fase1_expandir.sql   # idempotencia
 $P -f tests/sql/20-verificar-fase1.sql
 psql -q -d $DB -f tests/sql/30-flujos-app.sql   # el ERROR de RLS en "OTRA CUENTA" es esperado
 
 # Fase 2: políticas por biblioteca + test de aislación (se detiene ante la primera FALLA).
-$P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true
-$P -f supabase-migration-006-fase2-politicas.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+aplicar supabase/migrations/20261201000700_006_fase2_politicas.sql
+aplicar supabase/migrations/20261201000700_006_fase2_politicas.sql   # idempotencia
 $P -f tests/sql/40-aislacion-fase2.sql
-$P -f supabase-migration-006-fase3-recursos.sql
-$P -f supabase-migration-006-fase3-recursos.sql   # idempotencia
+$P -f supabase/migrations/20261201000800_006_fase3_recursos.sql
+$P -f supabase/migrations/20261201000800_006_fase3_recursos.sql   # idempotencia
 $P -tAc "select case when jsonb_array_length(recursos) = 3 then 'OK fase3: 3 recursos' else 'FALLA fase3' end from bibliotecas where slug = 'mariano-moreno'"
 
 # Fase 3c: funciones del panel de super admin.
-$P -f supabase-migration-006-fase3c-superadmin.sql
-$P -f supabase-migration-006-fase3c-superadmin.sql   # idempotencia
+$P -f supabase/migrations/20261201000900_006_fase3c_superadmin.sql
+$P -f supabase/migrations/20261201000900_006_fase3c_superadmin.sql   # idempotencia
 $P -f tests/sql/50-superadmin-fase3c.sql
 
 # Spec 007 fase 1: esquema de servicios, reservas e impresión.
-$P -f supabase-migration-007-fase1-esquema.sql 2>&1 | grep -v NOTICE || true
-$P -f supabase-migration-007-fase1-esquema.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+aplicar supabase/migrations/20261201001000_007_fase1_esquema.sql
+aplicar supabase/migrations/20261201001000_007_fase1_esquema.sql   # idempotencia
 $P -f tests/sql/60-servicios-007.sql
 
 # Spec 007 T4: archivo 2026 de solo lectura.
-$P -f supabase-migration-007-fase3-archivo.sql 2>&1 | grep -v NOTICE || true
-$P -f supabase-migration-007-fase3-archivo.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+aplicar supabase/migrations/20261201001100_007_fase3_archivo.sql
+aplicar supabase/migrations/20261201001100_007_fase3_archivo.sql   # idempotencia
 $P -f tests/sql/70-archivo-007.sql
 
 # Spec 006 fase 4: contraer (sin roles, mi_rol, is_library_admin ni defaults).
-$P -f supabase-migration-006-fase4-contraer.sql 2>&1 | grep -v NOTICE || true
-$P -f supabase-migration-006-fase4-contraer.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+aplicar supabase/migrations/20261201001200_006_fase4_contraer.sql
+aplicar supabase/migrations/20261201001200_006_fase4_contraer.sql   # idempotencia
 $P -f tests/sql/80-contraer-fase4.sql
+
+echo "== TODAS LAS PRUEBAS SQL PASARON =="

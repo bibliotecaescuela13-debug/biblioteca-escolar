@@ -52,7 +52,7 @@ ALTER TABLE libros ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prestamos ENABLE ROW LEVEL SECURITY;
 
 -- El catálogo es público; toda operación administrativa exige autenticación
--- y el rol definido por public.is_library_admin() en supabase-schema.sql.
+-- y el rol definido por public.is_library_admin() en supabase/migrations/20261201000100_esquema_base.sql.
 CREATE POLICY "Public read access for libros"
 ON libros FOR SELECT TO anon, authenticated
 USING (true);

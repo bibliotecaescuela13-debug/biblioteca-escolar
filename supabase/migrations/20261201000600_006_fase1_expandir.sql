@@ -1,6 +1,6 @@
 -- Spec 006 — Multi-biblioteca. FASE 1: EXPANDIR.
 --
--- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase-migration-roles.sql.
+-- Aplicar una vez en el SQL Editor de Supabase, DESPUÉS de supabase/migrations/20261201000400_roles_003.sql.
 -- Idempotente: se puede volver a ejecutar sin efectos secundarios.
 --
 -- Qué hace (sin cambiar nada de lo que la app actual ve o puede hacer):

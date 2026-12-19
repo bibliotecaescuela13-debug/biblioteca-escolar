@@ -20,6 +20,7 @@ Producto y requisitos: [`PRD.md`](PRD.md). Cambios: [`specs/`](specs/README.md).
 npm install
 npm run dev      # servidor local
 npm test         # tests unitarios (Vitest)
+npm run lint     # ESLint (los errores rompen el CI; los avisos son deuda conocida)
 npm run build    # verificación mínima obligatoria antes de commitear
 ```
 
@@ -38,19 +39,20 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
-| `supabase-schema.sql` | Tablas base: usuarios, impresión, video, lectura |
-| `supabase-libros-schema.sql` | Libros, préstamos, triggers de stock |
-| `supabase-migration-security-loans.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
-| `supabase-migration-roles.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003; histórico: sus objetos se quitan en la fase 4 de la 006) |
-| `supabase-migration-vista-segura.sql` | `vista_prestamos_activos` con `security_invoker` |
-| `supabase-migration-006-fase1-expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
-| `supabase-migration-006-fase2-politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
-| `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
-| `supabase-migration-006-fase3c-superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
-| `supabase-migration-006-fase4-contraer.sql` | Spec 006 fase 4: quita `roles`, `mi_rol()`, `is_library_admin()` (→ `es_admin_de_alguna()`) y el default de `biblioteca_id` |
-| `supabase-migration-007-fase1-esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
-| `supabase-migration-007-fase3-archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
-| `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
+| `supabase/migrations/20261201000100_esquema_base.sql` | Tablas base: usuarios, impresión, video, lectura |
+| `supabase/migrations/20261201000200_libros_prestamos.sql` | Libros, préstamos, triggers de stock |
+| `supabase/migrations/20261201000300_seguridad_prestamos.sql` | RLS de admin + triggers (aplicar sobre esquemas existentes) |
+| `supabase/migrations/20261201000400_roles_003.sql` | Tabla `roles`, `is_library_admin()` y RPC `mi_rol()` (spec 003; histórico: sus objetos se quitan en la fase 4 de la 006) |
+| `supabase/migrations/20261201000500_vista_segura.sql` | `vista_prestamos_activos` con `security_invoker` |
+| `supabase/migrations/20261201000600_006_fase1_expandir.sql` | Spec 006 fase 1: `bibliotecas`, `membresias`, `obras`, `biblioteca_id` |
+| `supabase/migrations/20261201000700_006_fase2_politicas.sql` | Spec 006 fase 2: RLS por biblioteca (`es_admin_de`), FKs compuestas, roles desde `membresias` |
+| `supabase/migrations/20261201000800_006_fase3_recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
+| `supabase/migrations/20261201000900_006_fase3c_superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
+| `supabase/migrations/20261201001200_006_fase4_contraer.sql` | Spec 006 fase 4: quita `roles`, `mi_rol()`, `is_library_admin()` (→ `es_admin_de_alguna()`) y el default de `biblioteca_id` |
+| `supabase/migrations/20261201001000_007_fase1_esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
+| `supabase/migrations/20261201001100_007_fase3_archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
+| `.github/workflows/ci.yml`, `eslint.config.js`, `.nvmrc` | CI (spec 005): lint, tests, build y SQL en cada PR; Node 22 |
+| `tests/sql/run.sh` | Recrea el esquema desde `supabase/migrations/` (R1) y corre las pruebas. Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
 
@@ -66,7 +68,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 4. **Solo `libros` es de lectura pública.** Las demás tablas contienen datos personales (incluidos menores, Ley 25.326).
 5. **Nunca commitear `.env`** ni claves `service_role`. La `anon key` es pública por diseño.
 6. **Todo dato operativo nuevo lleva `anio_lectivo_id`**; un año cerrado y el `archivo_2026_*` son de solo lectura. **Impresiones y pagos no se editan ni se borran**: se anulan con motivo. El importe lo calcula la base. Un año lectivo cerrado es de solo lectura.
-7. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** (`if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción.
+7. Los cambios de esquema van en **un archivo SQL nuevo e idempotente** en `supabase/migrations/AAAAMMDDhhmmss_nombre.sql` (timestamp posterior al último; `if not exists`, `drop … if exists`), nunca editando uno ya aplicado en producción. Sumarlo a `tests/sql/run.sh`.
 
 ## Flujo de trabajo (Spec-Driven Development)
 
@@ -74,7 +76,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 2. No implementar una spec en estado `Propuesta` sin aprobación humana.
 3. Marcar tareas `[x]` en la spec a medida que se completan; actualizar el estado y la tabla del PRD al cerrar.
 4. Commits en *Conventional Commits* referenciando la spec: `feat(prestamos): … (spec 004)`.
-5. Si el cambio toca SQL, correr `tests/sql/run.sh` contra un Postgres local. Ejecutar `npm test` y `npm run build` antes de dar el trabajo por terminado.
+5. Si el cambio toca SQL, correr `tests/sql/run.sh` contra un Postgres local. Ejecutar `npm run lint`, `npm test` y `npm run build` antes de dar el trabajo por terminado. El CI (`.github/workflows/ci.yml`) repite todo en cada PR: no mergear en rojo.
 
 ## Convenciones
 
@@ -87,4 +89,4 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 
 ## Deuda técnica conocida
 
-Ver specs 004–005: escrituras todavía dentro de los módulos (falta `useCrud`), sin migraciones versionadas, sin CI ni lint, Node 18 EOL.
+Ver spec 004: escrituras todavía dentro de los módulos (falta `useCrud`); 12 avisos `react-hooks/exhaustive-deps` en cargas iniciales.

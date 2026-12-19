@@ -54,7 +54,7 @@
 
 El sistema está arquitectónicamente listo para agregar:
 - **Módulo de Libros** (catálogo + préstamos) cuando lo necesites
-- El schema SQL ya está creado en `supabase-libros-schema.sql`
+- El schema SQL ya está creado en `supabase/migrations/20261201000200_libros_prestamos.sql`
 - Solo ejecutarlo y agregar componentes React
 
 ---
@@ -75,8 +75,8 @@ El sistema está arquitectónicamente listo para agregar:
 - `INICIO-RAPIDO.md` - Guía express de 15 minutos
 
 ### Base de Datos
-- `supabase-schema.sql` - Schema para servicios anexos (EJECUTAR AHORA)
-- `supabase-libros-schema.sql` - Schema para libros (ejecutar después)
+- `supabase/migrations/20261201000100_esquema_base.sql` - Schema para servicios anexos (EJECUTAR AHORA)
+- `supabase/migrations/20261201000200_libros_prestamos.sql` - Schema para libros (ejecutar después)
 
 ### Código Fuente
 ```
@@ -100,7 +100,7 @@ src/
 ```
 □ Crear cuenta en supabase.com
 □ Crear proyecto "biblioteca-escolar"
-□ Ejecutar supabase-schema.sql en SQL Editor
+□ Ejecutar supabase/migrations/20261201000100_esquema_base.sql en SQL Editor
 □ Copiar credenciales (URL + anon key)
 ```
 
