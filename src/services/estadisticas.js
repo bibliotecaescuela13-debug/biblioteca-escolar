@@ -91,3 +91,23 @@ export function detalleImpresiones(impresiones, usuarios) {
     anulada: i.anulada ? 'sí' : 'no', motivo_anulacion: i.motivo_anulacion || '',
   }));
 }
+
+// --- Archivo 2026 (formato anterior, solo lectura; spec 007 T4, CA7) -------------------
+
+export const ARCHIVO_2026 = [
+  { tabla: 'archivo_2026_impresion', titulo: 'Impresiones', orden: 'created_at' },
+  { tabla: 'archivo_2026_video', titulo: 'Sala de video', orden: 'created_at' },
+  { tabla: 'archivo_2026_lectura', titulo: 'Actividades de lectura', orden: 'fecha' },
+  { tabla: 'archivo_2026_asistencia', titulo: 'Asistencia a lectura', orden: 'created_at' },
+];
+
+export async function cargarArchivo2026(bibliotecaId) {
+  const rs = await Promise.all(ARCHIVO_2026.map((a) =>
+    supabase.from(a.tabla).select('*').eq('biblioteca_id', bibliotecaId).order(a.orden)));
+  for (const r of rs) if (r.error) throw r.error;
+  return Object.fromEntries(ARCHIVO_2026.map((a, i) => [a.tabla, rs[i].data]));
+}
+
+// Para exportar: sin ids internos (uuid de biblioteca, usuario o actividad).
+export const filasExportables = (filas) =>
+  filas.map((f) => Object.fromEntries(Object.entries(f).filter(([k]) => k !== 'id' && !k.endsWith('_id'))));

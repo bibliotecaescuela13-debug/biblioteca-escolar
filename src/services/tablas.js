@@ -6,9 +6,6 @@ import { supabase } from '../lib/supabase';
 const ORDEN = {
   usuarios: ['nombre', true],
   prestamos: ['created_at', false],
-  servicios_impresion: ['created_at', false],
-  servicios_video: ['created_at', false],
-  actividades_lectura: ['fecha', false],
   libros: ['titulo', true],
 };
 
@@ -24,14 +21,10 @@ export const TABLAS_ADMIN = Object.keys(CONSULTAS);
 
 // Qué tablas cambian al escribir en un módulo. Además de la propia:
 // - préstamos: los triggers ajustan el stock de libros;
-// - usuarios: ON DELETE CASCADE borra sus servicios de impresión y video.
 export const TABLAS_AFECTADAS = {
   libros: ['libros'],
-  usuarios: ['usuarios', 'servicios_impresion', 'servicios_video'],
+  usuarios: ['usuarios'],
   prestamos: ['prestamos', 'libros'],
-  servicios_impresion: ['servicios_impresion'],
-  servicios_video: ['servicios_video'],
-  actividades_lectura: ['actividades_lectura'],
 };
 
 // Devuelve { [tabla]: filas }. Lanza el primer error de Supabase.

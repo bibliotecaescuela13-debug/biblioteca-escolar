@@ -54,3 +54,11 @@ describe('deudas y detalles', () => {
     expect(f[0]).toMatchObject({ persona: 'Ana', forma: 'a cuenta', anulada: 'no' });
   });
 });
+
+describe('archivo 2026', () => {
+  it('filasExportables quita ids internos y deja los datos', async () => {
+    const { filasExportables } = await import('./estadisticas');
+    expect(filasExportables([{ id: 'x', biblioteca_id: 'b', usuario_id: 'u', usuario_nombre: 'Ana', cantidad_copias: 3 }]))
+      .toEqual([{ usuario_nombre: 'Ana', cantidad_copias: 3 }]);
+  });
+});
