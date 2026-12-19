@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esUrlSegura, textoReporteSocios, unirCatalogo } from './digitales';
+import { esUrlSegura, formatoDesdeUrl, parseLoteDigital, textoReporteSocios, unirCatalogo } from './digitales';
 import { filtrarCatalogo } from './catalogo';
 
 describe('unirCatalogo (R22–R23)', () => {
@@ -44,5 +44,38 @@ describe('esUrlSegura (R25)', () => {
     expect(esUrlSegura('http://x.com')).toBe(false);
     expect(esUrlSegura('javascript:alert(1)')).toBe(false);
     expect(esUrlSegura('https://a b')).toBe(false);
+  });
+});
+
+describe('lote de recursos digitales', () => {
+  it('lee título + URL con distintos separadores y saltea el encabezado', () => {
+    const t = [
+      'Título\tURL',
+      'Martín Fierro\thttps://drive.google.com/file/d/abc/view',
+      'Canción con todos; https://www.youtube.com/watch?v=x1',
+      'https://open.spotify.com/episode/9 | Podcast de ciencia',
+      '',
+      'El Principito, https://ejemplo.org/principito.pdf',
+    ].join('\n');
+    const filas = parseLoteDigital(t);
+    expect(filas.map((f) => [f.titulo, f.formato, f.error])).toEqual([
+      ['Martín Fierro', 'libro_digital', null],
+      ['Canción con todos', 'video', null],
+      ['Podcast de ciencia', 'podcast', null],
+      ['El Principito', 'libro_digital', null],
+    ]);
+    expect(filas[0].url).toBe('https://drive.google.com/file/d/abc/view');
+  });
+
+  it('marca errores por línea', () => {
+    const filas = parseLoteDigital('Sin url\nhttp://inseguro.com/a Algo\nhttps://a.com/x\nOtro https://a.com/x', { formato: 'sitio' });
+    expect(filas.map((f) => f.error)).toEqual(['Falta la URL', 'La URL tiene que empezar con https://', 'Falta el título', 'URL repetida en el lote']);
+    expect(filas[3].formato).toBe('sitio');
+  });
+
+  it('formato desde la URL', () => {
+    expect(formatoDesdeUrl('https://youtu.be/x')).toBe('video');
+    expect(formatoDesdeUrl('https://soundcloud.com/a')).toBe('musica');
+    expect(formatoDesdeUrl('https://educ.ar/recurso', 'sitio')).toBe('sitio');
   });
 });

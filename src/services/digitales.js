@@ -22,6 +22,40 @@ const datos = ({ data, error }) => {
 
 // --- Funciones puras ---------------------------------------------------------------------------
 
+// Formato probable según el sitio o la extensión (se puede cambiar antes de guardar).
+export function formatoDesdeUrl(url, porDefecto = 'libro_digital') {
+  const u = (url || '').toLowerCase();
+  if (/youtube\.com|youtu\.be|vimeo\.com/.test(u)) return 'video';
+  if (/spotify\.com\/(episode|show)|ivoox|anchor\.fm/.test(u)) return 'podcast';
+  if (/spotify\.com|soundcloud\.com|\.mp3(\?|$)/.test(u)) return 'musica';
+  if (/\.(pdf|epub)(\?|$)/.test(u)) return 'libro_digital';
+  if (/\.(mp4|mkv|avi)(\?|$)/.test(u)) return 'pelicula';
+  return porDefecto;
+}
+
+// Lote de recursos (una línea por recurso): «Título  https://…» con cualquier separador
+// (tabulación al pegar desde una planilla, «;», «|», «,» o espacio). Mínimo: título + URL.
+// Devuelve [{ linea, titulo, url, formato, error }]; las líneas vacías y los encabezados se ignoran.
+export function parseLoteDigital(texto, { formato = '' } = {}) {
+  const vistas = new Set();
+  return String(texto || '')
+    .split(/\r?\n/)
+    .map((cruda, i) => ({ cruda: cruda.trim(), linea: i + 1 }))
+    .filter(({ cruda }) => cruda && !/^(t[ií]tulo|etiqueta|nombre)\s*[\t;|,]/i.test(cruda))
+    .map(({ cruda, linea }) => {
+      const m = cruda.match(/https?:\/\/\S+/i);
+      const url = m ? m[0].replace(/[;,|]+$/, '') : '';
+      const titulo = (m ? cruda.replace(m[0], ' ') : cruda).replace(/[\t;|]+/g, ' ').replace(/\s*,\s*$/, '').replace(/^\s*,\s*/, '').replace(/\s+/g, ' ').trim();
+      let error = null;
+      if (!url) error = 'Falta la URL';
+      else if (!esUrlSegura(url)) error = 'La URL tiene que empezar con https://';
+      else if (!titulo) error = 'Falta el título';
+      else if (vistas.has(url)) error = 'URL repetida en el lote';
+      if (url) vistas.add(url);
+      return { linea, titulo, url, formato: formato || formatoDesdeUrl(url), error };
+    });
+}
+
 // Catálogo unificado (R22–R23): una ficha por obra con el libro físico (si hay) y sus recursos.
 // Los libros sin obra o sin recursos quedan como estaban; las obras solo digitales suman una ficha.
 export function unirCatalogo(libros, recursos) {

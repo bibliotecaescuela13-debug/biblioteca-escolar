@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, Info, Plus } from 'lucide-react';
+import { ExternalLink, Info, Plus, Upload } from 'lucide-react';
 import { FormGrid, Input, Select, SubmitButton } from '../ui';
 import { BuscadorObras } from './BuscadorObras';
 import { FichaClasificacion } from './FichaClasificacion';
+import { PanelLoteDigitales } from './PanelLoteDigitales';
 import { LIBRO_VACIO, filaObra, formLibro } from '../../services/formularios';
 import { actualizarObra, puedeEditarObra } from '../../services/obras';
 import { hoyIso } from '../../lib/fechas';
@@ -22,6 +23,7 @@ export function PanelDigitales({ bibliotecaId, areas, materias, toastSuccess, to
   const [recursos, setRecursos] = useState([]);
   const [form, setForm] = useState(VACIO);
   const [abierto, setAbierto] = useState(false);
+  const [lote, setLote] = useState(false);
   const [obraId, setObraId] = useState(null);
   const [editable, setEditable] = useState(true);
   const [soloRotos, setSoloRotos] = useState(false);
@@ -116,12 +118,26 @@ export function PanelDigitales({ bibliotecaId, areas, materias, toastSuccess, to
         <button type="button" onClick={() => (abierto ? cerrar() : setAbierto(true))} className="inline-flex items-center gap-1 px-4 py-3 rounded-xl bg-primario-600 hover:bg-primario-700 text-white font-semibold">
           <Plus className="w-4 h-4" /> {abierto ? 'Cancelar' : 'Cargar recurso digital'}
         </button>
+        <button type="button" onClick={() => { cerrar(); setLote((v) => !v); }} className="inline-flex items-center gap-1 px-4 py-3 rounded-xl bg-secundario-600 hover:bg-secundario-700 text-white font-semibold">
+          <Upload className="w-4 h-4" /> {lote ? 'Cerrar lote' : 'Cargar en lote'}
+        </button>
         <label className="text-sm flex items-center gap-2">
           <input type="checkbox" checked={soloRotos} onChange={(e) => setSoloRotos(e.target.checked)} />
           Solo enlaces rotos ({rotos})
         </label>
       </div>
 
+      {lote && (
+        <PanelLoteDigitales
+          bibliotecaId={bibliotecaId}
+          areas={areas}
+          existentes={recursos}
+          onListo={cargar}
+          onCerrar={() => setLote(false)}
+          toastSuccess={toastSuccess}
+          toastError={toastError}
+        />
+      )}
       {abierto && (
         <div className="space-y-4">
           <BuscadorObras onElegir={elegirObra} toastError={toastError} />
