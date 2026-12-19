@@ -1,7 +1,8 @@
 import React from 'react';
+import { EstadisticasAnio } from '../components/dashboard/EstadisticasAnio';
 import { BookOpen, Library, Printer, Sparkles, Users, Video } from 'lucide-react';
 
-export function Dashboard({ usuarios, prestamos, serviciosImpresion, serviciosVideo, actividadesLectura, libros }) {
+export function Dashboard({ bibliotecaId, toastError, usuarios, prestamos, serviciosImpresion, serviciosVideo, actividadesLectura, libros }) {
   const prestamosActivos = prestamos.filter((p) => p.estado === 'activo').length;
   const stats = [
     { icon: Users, label: 'Usuarios', value: usuarios.length, color: 'from-cyan-500 to-cyan-700' },
@@ -13,6 +14,7 @@ export function Dashboard({ usuarios, prestamos, serviciosImpresion, serviciosVi
   ];
 
   return (
+    <div className="space-y-8">
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
       {stats.map((s) => (
         <div key={s.label} className={`bg-gradient-to-br ${s.color} rounded-xl shadow-lg p-5 text-white`}>
@@ -28,5 +30,7 @@ export function Dashboard({ usuarios, prestamos, serviciosImpresion, serviciosVi
         </div>
       ))}
     </section>
+    <EstadisticasAnio bibliotecaId={bibliotecaId} toastError={toastError} />
+    </div>
   );
 }

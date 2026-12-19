@@ -222,6 +222,8 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
 
         {isAdmin && activeModule === 'dashboard' && (
           <Dashboard
+            bibliotecaId={bibliotecaId}
+            toastError={toastError}
             usuarios={usuarios}
             prestamos={prestamos}
             serviciosImpresion={serviciosImpresion}

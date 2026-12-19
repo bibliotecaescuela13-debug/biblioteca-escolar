@@ -169,7 +169,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T7 Pantalla Grupos con copia del año anterior. *(grado +1, nombre recalculado si era automático, sin docentes, se destildan los que egresan)*
 - [x] T8 Agenda semanal. *(por espacio, lunes a viernes; franjas libres como atajos + otro horario; pendiente de confirmar, realizado, no vino, cancelar)*
 - [x] T9 Impresión con cobro y cuenta corriente (`ModuloCobro`, `services/impresiones.js`). La pantalla vieja queda como "Impresión (anterior)" hasta T4.
-- [ ] T10 Dashboard por año lectivo y exportaciones.
+- [x] T10 Dashboard por año lectivo y exportaciones (`EstadisticasAnio`, `services/estadisticas.js`): usos por servicio, grupo, docente y espacio; impresiones por mes; deudas; CSV de cada tabla y del detalle. El archivo 2026 (CA7) va con T4.
 - [ ] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
 
 ## 5. Criterios de aceptación
@@ -180,7 +180,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [ ] CA3b Con tope de $5.000 y saldo de $4.800, una impresión a cuenta de $300 se rechaza mostrando el saldo; la misma impresión pagada en el momento se acepta.
 - [ ] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores.
 - [ ] CA5 Una escuela con un solo turno y otra con tres pueden configurarse sin cambios de código.
-- [ ] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
+- [x] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
 - [ ] CA7 Los datos de 2026 se ven y exportan desde el archivo.
 - [ ] CA8 `npm test` y `npm run build` sin errores.
 
