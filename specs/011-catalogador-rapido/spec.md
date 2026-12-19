@@ -41,3 +41,5 @@ Restricción del proyecto: todo **gratis**, sin servicios pagos ni claves de IA.
 - [x] T1 Servicio puro con tests.
 - [x] T2 Panel con sesión, caja única, resultados, confirmación y bandeja.
 - [x] T3 Búsqueda de obras compartidas por título o autor.
+- [x] T4 Etiqueta visible y ayuda en cada campo (`Campo`). Al escribir el número CDU se deduce la clase (82-3 → 8).
+- [x] T5 Corrección: `agregar_ejemplares()` fallaba sin lote ni detalle (*record "l" is not assigned yet*), un bug de la 008 fase C. Migración `20261201001800` y prueba `99b`.

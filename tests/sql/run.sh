@@ -92,4 +92,9 @@ aplicar supabase/migrations/20261201001700_010_quitar_handle_new_user.sql
 aplicar supabase/migrations/20261201001700_010_quitar_handle_new_user.sql   # idempotencia
 $P -f tests/sql/99-alta-usuarios-010.sql
 
+# Corrección 008 C: agregar_ejemplares sin lote ni detalle.
+aplicar supabase/migrations/20261201001800_008_fix_agregar_ejemplares.sql
+aplicar supabase/migrations/20261201001800_008_fix_agregar_ejemplares.sql   # idempotencia
+$P -f tests/sql/99b-agregar-ejemplares-sin-lote.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="
