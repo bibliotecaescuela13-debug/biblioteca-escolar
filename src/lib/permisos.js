@@ -5,6 +5,9 @@ export function permisosEn(membresias, bibliotecaId) {
   return {
     esAdmin: propias.some((m) => m.rol === 'admin'),
     esEstudiante: propias.some((m) => m.rol === 'estudiante'),
+    esSocio: propias.some((m) => m.rol === 'socio'),
+    // Puede abrir los recursos digitales (spec 008 R24); la base lo vuelve a verificar en abrir_recurso().
+    accesoDigital: propias.some((m) => ['admin', 'estudiante', 'socio'].includes(m.rol)),
     esSuperadmin: membresias.some((m) => m.rol === 'superadmin'),
     // Otras bibliotecas que administra, para el selector del encabezado.
     otrasQueAdministra: membresias.filter(

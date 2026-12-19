@@ -27,7 +27,7 @@ function Chips({ opciones, valores, onChange, disabled }) {
 }
 
 // Clasificación escolar de la obra (spec 008 R6–R10). `editable` = puede tocar la obra (R18).
-export function FichaClasificacion({ formData, setFormData, campo, areas, materias, editable }) {
+export function FichaClasificacion({ formData, setFormData, campo, areas, materias, editable, conSignatura = true }) {
   const set = (clave) => (valor) => setFormData((f) => ({ ...f, [clave]: valor }));
   const clase = claseCdu(formData.cdu_clase);
   return (
@@ -65,7 +65,7 @@ export function FichaClasificacion({ formData, setFormData, campo, areas, materi
         <p className="text-sm font-semibold text-gray-600">Áreas</p>
         <Chips opciones={areas.map((a) => [a, a])} valores={formData.areas} onChange={set('areas')} disabled={!editable} />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      {conSignatura && <div className="flex flex-wrap items-center gap-3">
         <Input value={formData.signatura} onChange={campo('signatura')} placeholder={`Signatura: ${signaturaSugerida(formData) || '—'}`} />
         {clase && (
           <span className="px-3 py-2 rounded-lg font-mono font-bold" style={{ backgroundColor: clase.color, color: textoSobre(clase.color) }}>
@@ -73,7 +73,7 @@ export function FichaClasificacion({ formData, setFormData, campo, areas, materi
           </span>
         )}
         <span className="text-xs text-gray-500">Vacía = se calcula sola (CDU + autor + título).</span>
-      </div>
+      </div>}
     </fieldset>
   );
 }

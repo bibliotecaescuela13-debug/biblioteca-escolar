@@ -70,4 +70,9 @@ aplicar supabase/migrations/20261201001300_008_faseA_catalogacion.sql
 aplicar supabase/migrations/20261201001300_008_faseA_catalogacion.sql   # idempotencia
 $P -f tests/sql/90-catalogacion-008.sql
 
+# Spec 008 fase D: recursos digitales para socios, URL protegida, reporte de emails.
+aplicar supabase/migrations/20261201001400_008_faseD_digitales.sql
+aplicar supabase/migrations/20261201001400_008_faseD_digitales.sql   # idempotencia
+$P -f tests/sql/95-digitales-008.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="

@@ -7,6 +7,7 @@ import { FichaClasificacion } from '../components/catalogacion/FichaClasificacio
 import { PanelEjemplares } from '../components/catalogacion/PanelEjemplares';
 import { ChipCdu } from '../components/catalogacion/ChipCdu';
 import { PanelEtiquetas } from '../components/catalogacion/PanelEtiquetas';
+import { PanelDigitales } from '../components/catalogacion/PanelDigitales';
 import { useCrud } from '../hooks/useCrud';
 import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, Select, SubmitButton } from '../components/ui';
 import { BuscadorObras } from '../components/catalogacion/BuscadorObras';
@@ -24,7 +25,7 @@ export function ModuloCatalogacion({ bibliotecaId, nombreBiblioteca, libros, onR
   const [fichaEditable, setFichaEditable] = useState(true);
   const [areas, setAreas] = useState([]);
   const [materias, setMaterias] = useState([]);
-  const [pestania, setPestania] = useState('libros'); // 'libros' | 'etiquetas' (spec 008 fase B)
+  const [pestania, setPestania] = useState('libros'); // 'libros' | 'digitales' | 'etiquetas' (spec 008)
   const libroEditado = libros.find((l) => l.id === editId);
 
   useEffect(() => {
@@ -115,7 +116,7 @@ export function ModuloCatalogacion({ bibliotecaId, nombreBiblioteca, libros, onR
     <section className="space-y-6">
       <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={(abrir) => { setPestania('libros'); return abrir ? setShowForm(true) : cerrarFormulario(); }} onOpen={scrollToForm} />
       <div className="flex gap-2" role="tablist">
-        {[['libros', 'Libros y ejemplares'], ['etiquetas', 'Etiquetas']].map(([id, texto]) => (
+        {[['libros', 'Libros y ejemplares'], ['digitales', 'Digitales'], ['etiquetas', 'Etiquetas']].map(([id, texto]) => (
           <button
             key={id}
             type="button"
@@ -128,6 +129,9 @@ export function ModuloCatalogacion({ bibliotecaId, nombreBiblioteca, libros, onR
           </button>
         ))}
       </div>
+      {pestania === 'digitales' && (
+        <PanelDigitales bibliotecaId={bibliotecaId} areas={areas} materias={materias} toastSuccess={toastSuccess} toastError={toastError} confirmAction={confirmAction} />
+      )}
       {pestania === 'etiquetas' && (
         <PanelEtiquetas bibliotecaId={bibliotecaId} biblioteca={nombreBiblioteca} libros={libros} toastError={toastError} />
       )}
