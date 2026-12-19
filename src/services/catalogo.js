@@ -137,3 +137,43 @@ export async function registrarMaterias(bibliotecaId, materias) {
 // Alta de un libro devolviendo su id y la obra que le asignó el trigger.
 export const crearLibro = async (fila, bibliotecaId) =>
   datos(await supabase.from('libros').insert({ ...fila, biblioteca_id: bibliotecaId }).select('id, obra_id').single());
+
+// --- Fase B: etiquetas y escaneo (R12–R14) ---------------------------------------------------
+
+// Texto leído por el lector o la cámara → número de inventario (o null si no es uno).
+export function leerInventario(codigo) {
+  const t = String(codigo ?? '').trim();
+  if (!/^\d{1,9}$/.test(t)) return null;
+  const n = parseInt(t, 10);
+  return n > 0 ? n : null;
+}
+
+// Qué hacer con un ejemplar escaneado: 'inexistente' | 'baja' | 'devolver' | 'prestar'.
+export function accionEscaneo(ejemplar, prestamoAbierto) {
+  if (!ejemplar) return 'inexistente';
+  if (prestamoAbierto) return 'devolver';
+  if (ejemplar.baja_fecha) return 'baja';
+  return 'prestar';
+}
+
+const SELECT_ETIQUETA = 'id, inventario, fecha_ingreso, libro_id, libros(titulo, autor, signatura, obras(cdu_clase, cdu))';
+
+// Ejemplares sin baja para imprimir etiquetas: ingresados desde una fecha, o de un libro.
+export async function ejemplaresParaEtiquetas(bibliotecaId, { desde, libroId } = {}) {
+  let q = supabase.from('ejemplares').select(SELECT_ETIQUETA).eq('biblioteca_id', bibliotecaId).is('baja_fecha', null);
+  if (libroId) q = q.eq('libro_id', libroId);
+  if (desde) q = q.gte('fecha_ingreso', desde);
+  return datos(await q.order('inventario')) || [];
+}
+
+// Ejemplar escaneado con su libro y su préstamo abierto, si lo tiene. Solo lee.
+export async function buscarPorInventario(bibliotecaId, inventario) {
+  const ejemplar = datos(await supabase.from('ejemplares')
+    .select('id, inventario, baja_fecha, baja_motivo, libro_id, libros(titulo, autor)')
+    .eq('biblioteca_id', bibliotecaId).eq('inventario', inventario).maybeSingle());
+  if (!ejemplar) return { ejemplar: null, prestamo: null };
+  const prestamo = datos(await supabase.from('prestamos')
+    .select('id, usuario_nombre, libro_titulo, fecha_devolucion_esperada')
+    .eq('ejemplar_id', ejemplar.id).neq('estado', 'devuelto').maybeSingle());
+  return { ejemplar, prestamo };
+}

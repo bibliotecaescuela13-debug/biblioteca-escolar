@@ -38,6 +38,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `escrituras.js` (crear/actualizar/borrar), `formularios.js` (fila ↔ formulario), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `impresiones.js` (impresión con cobro, cuenta corriente y pagos), `estadisticas.js` (dashboard por año lectivo, R22), `catalogo.js` (spec 008: CDU, signatura, filtros del OPAC, ejemplares), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
+| `src/lib/code128.js` | Código de barras Code 128 (etiquetas de inventario, spec 008 fase B) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
 | `supabase/migrations/20261201000100_esquema_base.sql` | Tablas base: usuarios, impresión, video, lectura |
 | `supabase/migrations/20261201000200_libros_prestamos.sql` | Libros, préstamos, triggers de stock |

@@ -224,6 +224,7 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
         {isAdmin && activeModule === 'catalogacion' && (
           <ModuloCatalogacion
             bibliotecaId={bibliotecaId}
+            nombreBiblioteca={biblioteca.nombre}
             libros={libros}
             onReload={recargar('libros')}
             toastSuccess={toastSuccess}
