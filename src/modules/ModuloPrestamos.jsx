@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hoyIso } from '../lib/fechas';
 import { BookOpen } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
@@ -25,7 +26,7 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
       libro_id: formData.libro_id,
       usuario_nombre: usuario.nombre,
       libro_titulo: libro.titulo,
-      fecha_prestamo: new Date().toISOString().split('T')[0],
+      fecha_prestamo: hoyIso(),
       fecha_devolucion_esperada: formData.fecha_devolucion_esperada,
       estado: 'activo',
       notas: formData.notas || null,
@@ -69,14 +70,14 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
     if (!ok) return;
     const { error } = await supabase
       .from('prestamos')
-      .update({ estado: 'devuelto', fecha_devolucion_real: new Date().toISOString().split('T')[0] })
+      .update({ estado: 'devuelto', fecha_devolucion_real: hoyIso() })
       .eq('id', row.id);
     if (error) return toastError(error.message);
     toastSuccess('Devolución registrada.');
     await onReload();
   };
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = hoyIso();
 
   return (
     <section className="space-y-6">

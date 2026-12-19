@@ -8,3 +8,4 @@ export { ModuloVideo } from './ModuloVideo';
 export { ModuloLectura } from './ModuloLectura';
 export { ModuloConfiguracion } from './ModuloConfiguracion';
 export { ModuloGrupos } from './ModuloGrupos';
+export { ModuloAgenda } from './ModuloAgenda';

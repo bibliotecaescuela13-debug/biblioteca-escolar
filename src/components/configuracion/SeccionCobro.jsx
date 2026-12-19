@@ -8,7 +8,7 @@ const COMBOS = [
   ['color', 'docente', 'Color · docente'],
   ['color', 'comunidad', 'Color · comunidad'],
 ];
-const hoy = () => new Date().toISOString().slice(0, 10);
+import { hoyIso as hoy } from '../../lib/fechas';
 const pesos = (n) => `$${Number(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 // R17: un precio nuevo no reemplaza al anterior: rige desde su fecha (lo ya cobrado no cambia).

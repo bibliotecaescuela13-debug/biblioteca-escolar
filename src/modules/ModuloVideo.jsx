@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { hoyIso } from '../lib/fechas';
 import { Video } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { conBiblioteca } from '../services/tablas';
@@ -24,7 +25,7 @@ export function ModuloVideo({ bibliotecaId, usuarios, servicios, onReload, toast
       duracion_minutos: formData.duracion_minutos ? parseInt(formData.duracion_minutos, 10) : null,
       hora_inicio: formData.hora_inicio,
       detalles: formData.detalles || null,
-      fecha: new Date().toISOString().split('T')[0],
+      fecha: hoyIso(),
     };
 
     const { error } = editId ? await supabase.from('servicios_video').update(payload).eq('id', editId) : await supabase.from('servicios_video').insert(conBiblioteca([payload], bibliotecaId));

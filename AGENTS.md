@@ -34,7 +34,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `src/modules/` | Una pantalla por archivo (`ModuloPrestamos.jsx`, `Dashboard.jsx`…), exportadas en `index.js` |
 | `src/components/ui/`, `src/components/layout/` | Componentes reutilizables (`Input`, `SimpleTable`, `ConfirmModal`…) y de layout (`Footer`…) |
 | `src/hooks/` | `useAuth` (sesión + `mis_membresias()`), `useBiblioteca(slug)` (identidad + tema), `useRuta` (History API), `useFeedback` (toasts y confirmaciones), `useEditFormScroll` |
-| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `bookLookup.js` (Google Books / Open Library) |
+| `src/services/` | `tablas.js` (lecturas y `TABLAS_AFECTADAS`), `biblioteca.js` (identidad), `superadmin.js` (ABM bibliotecas y miembros), `obras.js` (catálogo compartido, R18), `configuracion.js` (spec 007: año lectivo, horarios, precios), `grupos.js` (grupos por año, copia R4), `agenda.js` (usos y superposición), `bookLookup.js` (Google Books / Open Library) |
 | `src/lib/supabase.js` | Cliente Supabase con validación de env |
 | `src/lib/rutas.js`, `src/lib/permisos.js` | Parseo de rutas; `permisosEn(membresias, bibliotecaId)` (solo UI, el RLS manda) |
 | `src/lib/exportUtils.js` | CSV: escape anti-fórmulas, parser RFC 4180, validación de usuarios (tests en `exportUtils.test.js`) |
@@ -81,7 +81,7 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 - Estilos solo con clases Tailwind. Colores de marca con las escalas temáticas `primario-*`, `secundario-*` y `acento-*` (nunca `amber`/`orange` directos): cambian con el tema de cada biblioteca. Los colores con significado (rojo = eliminar/vencido/error, verde = disponible) se escriben directos y no cambian con el tema.
 - Temas: `src/styles/temas.css` se genera con `node scripts/generar-temas.mjs`; no editarlo a mano.
 - Nombre, escuela, dirección y logo salen de `useBiblioteca()`; no escribir textos institucionales fijos.
-- Fechas: columnas `DATE` en formato ISO `YYYY-MM-DD`.
+- Fechas: columnas `DATE` en formato ISO `YYYY-MM-DD`. Para "hoy" usar `hoyIso()` de `src/lib/fechas.js`, **nunca** `toISOString()` (es UTC: después de las 21 h en Argentina da el día siguiente).
 
 ## Deuda técnica conocida
 
