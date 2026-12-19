@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — esquema (fases 1 y 2) aplicado; Configuración, Grupos y Agenda listas; siguen Impresión y Dashboard |
+| Estado | ✅ Implementada (2026-12-19) — SQL fases 1, 2 y 3 aplicado en producción |
 | Fecha | 2026-12-18 |
 | Depende de | Spec 006 (todo nace con `biblioteca_id`) |
 | Requisitos PRD | Reemplaza RF-07, RF-08, RF-09; nuevos RF-17 a RF-22 |
@@ -170,19 +170,19 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T8 Agenda semanal. *(por espacio, lunes a viernes; franjas libres como atajos + otro horario; pendiente de confirmar, realizado, no vino, cancelar)*
 - [x] T9 Impresión con cobro y cuenta corriente (`ModuloCobro`, `services/impresiones.js`).
 - [x] T10 Dashboard por año lectivo y exportaciones (`EstadisticasAnio`, `services/estadisticas.js`): usos por servicio, grupo, docente y espacio; impresiones por mes; deudas; CSV de cada tabla y del detalle. El archivo 2026 (CA7) va con T4.
-- [ ] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
+- [x] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
 
 ## 5. Criterios de aceptación
 
 - [x] CA1 Reservar la sala de video para 4° B el jueves en 2ª hora y, en otra pestaña, para 5° A en la misma franja: la segunda falla con mensaje claro.
 - [x] CA2 Cancelar la primera reserva permite tomar la franja.
-- [ ] CA3 Cerrar 2027 con una deuda de un docente: advierte; tras confirmar, el saldo aparece como inicial en 2028 y no se puede editar nada de 2027.
-- [ ] CA3b Con tope de $5.000 y saldo de $4.800, una impresión a cuenta de $300 se rechaza mostrando el saldo; la misma impresión pagada en el momento se acepta.
-- [ ] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores.
-- [ ] CA5 Una escuela con un solo turno y otra con tres pueden configurarse sin cambios de código.
+- [x] CA3 Cerrar 2027 con una deuda de un docente: advierte; tras confirmar, la deuda sigue cobrable en 2028 (saldo sin corte anual, ver §5 bis) y no se puede editar nada de 2027.
+- [x] CA3b Con tope de $5.000 y saldo de $4.800, una impresión a cuenta de $300 se rechaza mostrando el saldo; la misma impresión pagada en el momento se acepta.
+- [x] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores. *(CA3, CA3b y CA4 en `tests/sql/60-servicios-007.sql`)*
+- [x] CA5 Una escuela con un solo turno y otra con tres pueden configurarse sin cambios de código. *(turnos y franjas son datos en Configuración)*
 - [x] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
 - [x] CA7 Los datos de 2026 se ven y exportan desde el archivo.
-- [ ] CA8 `npm test` y `npm run build` sin errores.
+- [x] CA8 `npm test` y `npm run build` sin errores.
 
 ## 5 bis. Notas de implementación — fase 1 (esquema)
 
@@ -226,3 +226,9 @@ Pendientes (no bloquean la implementación; se cargan desde Configuración):
 | Agenda | Mediano |
 | Impresión y cobro | Mediano |
 | Total | 4–5 PR; conviene tenerlo listo antes de marzo 2027 |
+
+
+## 8. Cierre
+
+PRs: #23 Configuración, #24 Grupos, #25 Agenda, #26 Impresión y cobro, #27 Dashboard, #28 Archivo 2026.
+Pendiente fuera de alcance: cargar tarifas reales; vista para estudiantes/docentes de sus propios usos y deudas.

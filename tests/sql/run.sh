@@ -41,3 +41,8 @@ $P -f tests/sql/60-servicios-007.sql
 $P -f supabase-migration-007-fase3-archivo.sql 2>&1 | grep -v NOTICE || true
 $P -f supabase-migration-007-fase3-archivo.sql 2>&1 | grep -v NOTICE || true   # idempotencia
 $P -f tests/sql/70-archivo-007.sql
+
+# Spec 006 fase 4: contraer (sin roles, mi_rol, is_library_admin ni defaults).
+$P -f supabase-migration-006-fase4-contraer.sql 2>&1 | grep -v NOTICE || true
+$P -f supabase-migration-006-fase4-contraer.sql 2>&1 | grep -v NOTICE || true   # idempotencia
+$P -f tests/sql/80-contraer-fase4.sql

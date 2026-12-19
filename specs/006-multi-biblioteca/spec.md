@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🔨 En curso — fases 1 y 2 aplicadas en producción (2026-12-18); fase 3 completa (3a, 3b, 3c, T8b); queda la fase 4 (limpieza) |
+| Estado | ✅ Implementada (2026-12-19) — fases 1 a 4; la fase 4 se aplica en producción con `supabase-migration-006-fase4-contraer.sql` |
 | Fecha | 2026-12-18 |
 | Requisitos PRD | Nuevo RF-13 a RF-16; cambia el no-objetivo "multi-escuela" |
 | PR / commits | Fase 1: `supabase-migration-006-fase1-expandir.sql` · Fase 2: `supabase-migration-006-fase2-politicas.sql` |
@@ -200,21 +200,21 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 - [x] T7 Panel `/superadmin` (`PaginaSuperAdmin`) + `estadisticas_bibliotecas()`. *(entrega 3c)*
 - [x] T8 Textos institucionales desde `bibliotecas` y temas con variables CSS. *(entrega 3a)*
 - [x] T8b Catalogación con búsqueda en `obras` y edición según R18. *(entrega 3d)*
-- [ ] T9 SQL fase 4 (contraer).
-- [ ] T10 Actualizar `PRD.md` (quitar no-objetivo, sumar RF-13–16) y `AGENTS.md` (nueva regla invariante: todo dato lleva `biblioteca_id`).
+- [x] T9 SQL fase 4 (contraer): `supabase-migration-006-fase4-contraer.sql`. Verifica antes de borrar (roles sin membresía, políticas o funciones dependientes) y aborta si algo depende. `is_library_admin()` pasa a llamarse `es_admin_de_alguna()`.
+- [x] T10 Actualizar `PRD.md` (quitar no-objetivo, sumar RF-13–16) y `AGENTS.md` (nueva regla invariante: todo dato lleva `biblioteca_id`).
 
 ## 5. Criterios de aceptación
 
-- [ ] CA1 Tras la fase 1: `select count(*) from <tabla> where biblioteca_id is null` = 0 en todas las tablas.
-- [ ] CA2 Con dos bibliotecas de prueba, el test de aislación (T3) pasa: 0 filas cruzadas y escrituras cruzadas rechazadas.
-- [ ] CA3 Insertar un préstamo con libro de la biblioteca A y usuario de la B falla por FK.
-- [ ] CA4 El super admin crea una biblioteca y le asigna un admin; ese admin entra y ve un panel vacío; Mariano Moreno no cambia.
-- [ ] CA5 El super admin ve totales de cada biblioteca pero `select * from usuarios` le devuelve 0 filas.
-- [ ] CA6 Desactivar una biblioteca oculta su OPAC y bloquea escrituras de sus admins.
-- [ ] CA7a Dos bibliotecas catalogan el mismo ISBN → 1 fila en `obras`, 2 en `existencias`; prestar en A no cambia el stock de B.
-- [ ] CA7b Un admin de A no puede editar una obra que B también tiene; el super admin sí.
+- [x] CA1 Tras la fase 1: `select count(*) from <tabla> where biblioteca_id is null` = 0 en todas las tablas.
+- [x] CA2 Con dos bibliotecas de prueba, el test de aislación (T3) pasa: 0 filas cruzadas y escrituras cruzadas rechazadas.
+- [x] CA3 Insertar un préstamo con libro de la biblioteca A y usuario de la B falla por FK.
+- [x] CA4 El super admin crea una biblioteca y le asigna un admin; ese admin entra y ve un panel vacío; Mariano Moreno no cambia.
+- [x] CA5 El super admin ve totales de cada biblioteca pero `select * from usuarios` le devuelve 0 filas.
+- [x] CA6 Desactivar una biblioteca oculta su OPAC y bloquea escrituras de sus admins.
+- [x] CA7a Dos bibliotecas catalogan el mismo ISBN → 1 fila en `obras`, 2 en `libros` (el renombre a `existencias` se descartó: ver notas); prestar en A no cambia el stock de B.
+- [x] CA7b Un admin de A no puede editar una obra que B también tiene; el super admin sí.
 - [x] CA7c Cambiar el tema de una biblioteca a `bosque` cambia los colores sin redeploy; sin `logo_url` se ve el ícono por defecto.
-- [ ] CA7 `npm test` y `npm run build` sin errores.
+- [x] CA7 `npm test` y `npm run build` sin errores.
 
 ## 5 bis. Notas de implementación — fase 1
 
@@ -289,3 +289,9 @@ Cada fase es un archivo SQL nuevo e idempotente (`supabase-migration-006-faseN-*
 | Catálogo compartido (`obras` / `existencias`) | Mediano |
 | Identidad visual (textos + temas) | Chico |
 | Total | 4–5 PR |
+
+
+## Cierre
+
+- CA1 en `tests/sql/20`, CA2/CA3/CA5/CA6/CA7b en `tests/sql/40`, CA4 en `tests/sql/50`, fase 4 en `tests/sql/80`.
+- **Desvío:** `libros` no se renombra a `existencias`. Cada fila de `libros` ya es la existencia de una biblioteca (con `obra_id` hacia el catálogo compartido); renombrarla tocaría todo el frontend y los triggers de stock sin beneficio funcional.
