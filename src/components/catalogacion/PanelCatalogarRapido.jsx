@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookPlus, ClipboardList, Globe, Library, Loader2, PenLine, Plus, Search, Settings2, Sparkles } from 'lucide-react';
-import { Input, Select } from '../ui';
+import { Campo, Input, Select } from '../ui';
 import { ChipCdu } from './ChipCdu';
 import { FichaClasificacion } from './FichaClasificacion';
 import { CLASES_CDU, NIVELES, PROCEDENCIAS, TIPOS_MATERIAL, agregarEjemplares, signaturaSugerida } from '../../services/catalogo';
@@ -161,12 +161,22 @@ export function PanelCatalogarRapido({ bibliotecaId, libros, areas, materias, on
         {verSesion && (
           <div className="mt-3 space-y-3">
             <p className="text-xs text-gray-500">Se aplica a cada libro nuevo de esta tanda (por ejemplo, «Donación de manuales de 5.º»). Queda guardada en este navegador.</p>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-              <Select value={sesion.procedencia} onChange={setS('procedencia')} options={PROCEDENCIAS.filter(([v]) => v !== 'desconocida')} />
-              <Input type="number" min="1" max="200" value={sesion.cantidad} onChange={setS('cantidad')} title="Ejemplares por libro" />
-              <Input value={sesion.ubicacion} onChange={setS('ubicacion')} placeholder="Ubicación" />
-              <Select value={sesion.cdu_clase} onChange={setS('cdu_clase')} options={[['', 'Clase CDU (libre)'], ...CLASES_CDU.map((c) => [c.codigo, `${c.codigo} · ${c.nombre}`])]} />
-              <Select value={sesion.tipo_material} onChange={setS('tipo_material')} options={[['', 'Tipo (libre)'], ...TIPOS_MATERIAL]} />
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 items-start">
+              <Campo etiqueta="Procedencia" ayuda="Cómo llegaron: compra, donación…">
+                <Select value={sesion.procedencia} onChange={setS('procedencia')} options={PROCEDENCIAS.filter(([v]) => v !== 'desconocida')} />
+              </Campo>
+              <Campo etiqueta="Ejemplares por libro" ayuda="Copias iguales de cada título.">
+                <Input type="number" min="1" max="200" value={sesion.cantidad} onChange={setS('cantidad')} />
+              </Campo>
+              <Campo etiqueta="Ubicación" ayuda="Dónde se guardan: estante, mueble, aula.">
+                <Input value={sesion.ubicacion} onChange={setS('ubicacion')} placeholder="Ej.: Estante 3" />
+              </Campo>
+              <Campo etiqueta="Clase CDU" ayuda="Solo si toda la tanda es del mismo tema.">
+                <Select value={sesion.cdu_clase} onChange={setS('cdu_clase')} options={[['', 'Variada'], ...CLASES_CDU.map((c) => [c.codigo, `${c.codigo} · ${c.nombre}`])]} />
+              </Campo>
+              <Campo etiqueta="Tipo de material" ayuda="Ej.: toda la caja son manuales.">
+                <Select value={sesion.tipo_material} onChange={setS('tipo_material')} options={[['', 'Variado'], ...TIPOS_MATERIAL]} />
+              </Campo>
             </div>
             <div className="flex flex-wrap gap-4">
               <div><p className="text-xs font-semibold text-gray-600 mb-1">Niveles</p><Chips opciones={NIVELES} valores={sesion.niveles} onChange={setS('niveles')} /></div>
@@ -244,14 +254,28 @@ export function PanelCatalogarRapido({ bibliotecaId, libros, areas, materias, on
         {/* Confirmación (R4) */}
         {ficha && (
           <form onSubmit={guardar} className="space-y-3 border-t pt-3">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <Input value={ficha.form.titulo} onChange={campo('titulo')} disabled={Boolean(ficha.obraId)} placeholder="Título" required className="md:col-span-2" autoFocus={!ficha.obraId && !ficha.form.titulo} />
-              <Input value={ficha.form.autor} onChange={campo('autor')} disabled={Boolean(ficha.obraId)} placeholder="Autor (Apellido, Nombre)" />
-              <Input value={ficha.form.isbn} onChange={campo('isbn')} disabled={Boolean(ficha.obraId)} placeholder="ISBN" />
-              <Input value={ficha.form.ubicacion} onChange={campo('ubicacion')} placeholder="Ubicación" />
-              <Input type="number" min="1" max="200" value={ficha.form.cantidad_total} onChange={campo('cantidad_total')} title="Ejemplares" />
-              <Select value={ficha.form.procedencia} onChange={campo('procedencia')} options={PROCEDENCIAS.filter(([v]) => v !== 'desconocida')} />
-              <p className="flex items-center gap-1 font-mono text-sm text-gray-700"><ChipCdu clase={ficha.form.cdu_clase} />{ficha.form.signatura || 'signatura'}</p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-start">
+              <Campo etiqueta="Título *" ayuda="Como figura en la portadilla (la hoja interior), no en la tapa." className="md:col-span-2">
+                <Input value={ficha.form.titulo} onChange={campo('titulo')} disabled={Boolean(ficha.obraId)} required autoFocus={!ficha.obraId && !ficha.form.titulo} />
+              </Campo>
+              <Campo etiqueta="Autor" ayuda="Apellido, Nombre. Ej.: Hernández, José. Varios: separados por «;».">
+                <Input value={ficha.form.autor} onChange={campo('autor')} disabled={Boolean(ficha.obraId)} placeholder="Apellido, Nombre" />
+              </Campo>
+              <Campo etiqueta="ISBN" ayuda="Número de 10 o 13 dígitos del dorso o la página legal. Si no tiene, vacío.">
+                <Input value={ficha.form.isbn} onChange={campo('isbn')} disabled={Boolean(ficha.obraId)} />
+              </Campo>
+              <Campo etiqueta="Ubicación" ayuda="Dónde va en la biblioteca.">
+                <Input value={ficha.form.ubicacion} onChange={campo('ubicacion')} placeholder="Ej.: Estante 3" />
+              </Campo>
+              <Campo etiqueta="Ejemplares" ayuda="Cuántas copias físicas entran ahora. Cada una recibe su número de inventario.">
+                <Input type="number" min="1" max="200" value={ficha.form.cantidad_total} onChange={campo('cantidad_total')} />
+              </Campo>
+              <Campo etiqueta="Procedencia" ayuda="Cómo llegaron: compra, donación, Ministerio…">
+                <Select value={ficha.form.procedencia} onChange={campo('procedencia')} options={PROCEDENCIAS.filter(([v]) => v !== 'desconocida')} />
+              </Campo>
+              <Campo etiqueta="Signatura (automática)" ayuda="Lo que va en la etiqueta del lomo: CDU + 3 letras del autor + inicial del título.">
+                <p className="flex items-center gap-1 font-mono text-sm text-gray-700 h-12"><ChipCdu clase={ficha.form.cdu_clase} />{ficha.form.signatura || '—'}</p>
+              </Campo>
             </div>
             {sugerenciaViva && (
               <div className="text-xs text-primario-800 bg-primario-50 rounded-lg px-3 py-2 flex flex-wrap items-center gap-2">

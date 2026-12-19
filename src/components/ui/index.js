@@ -7,3 +7,4 @@ export { FormGrid } from './FormGrid';
 export { Input } from './Input';
 export { Select } from './Select';
 export { SubmitButton } from './SubmitButton';
+export { Campo } from './Campo';
