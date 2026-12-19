@@ -4,7 +4,8 @@ import { BookOpen } from 'lucide-react';
 import { actualizar, borrar, guardar } from '../services/escrituras';
 import { PRESTAMO_VACIO, filaPrestamo, formPrestamo } from '../services/formularios';
 import { useCrud } from '../hooks/useCrud';
-import { ejemplaresLibres, formatoInventario, mensajeCatalogo } from '../services/catalogo';
+import { accionEscaneo, buscarPorInventario, ejemplaresLibres, formatoInventario, leerInventario, mensajeCatalogo } from '../services/catalogo';
+import { EscanerInventario } from '../components/prestamos/EscanerInventario';
 import { ActionButtons, ModuleHeader, Input, Select, SubmitButton } from '../components/ui';
 
 export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onReload, toastSuccess, toastError, confirmAction }) {
@@ -39,14 +40,41 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
     crud.guardar(() => guardar('prestamos', editId, fila, bibliotecaId).catch((err) => { throw new Error(mensajeCatalogo(err)); }), { creado: 'Préstamo registrado.', actualizado: 'Préstamo actualizado.' });
   };
 
+  // Escaneo (spec 008 R13–R14): solo lee; cualquier escritura pasa por confirmación o por el formulario.
+  const [escaneando, setEscaneando] = useState(false);
+  const alEscanear = async (codigo) => {
+    const inventario = leerInventario(codigo);
+    if (!inventario) return toastError(`«${String(codigo).trim()}» no es un número de inventario.`);
+    setEscaneando(true);
+    try {
+      const { ejemplar, prestamo } = await buscarPorInventario(bibliotecaId, inventario);
+      const inv = formatoInventario(inventario);
+      switch (accionEscaneo(ejemplar, prestamo)) {
+        case 'inexistente':
+          return toastError(`El inventario ${inv} no existe en esta biblioteca.`);
+        case 'baja':
+          return toastError(`El ejemplar ${inv} está dado de baja: no se presta.`);
+        case 'devolver':
+          return markReturned(prestamo, `${inv} · ${prestamo.libro_titulo} — prestado a ${prestamo.usuario_nombre}`);
+        default:
+          crud.abrirEdicion(null, { ...PRESTAMO_VACIO, libro_id: ejemplar.libro_id, ejemplar_id: ejemplar.id });
+          return toastSuccess(`Ejemplar ${inv} disponible: elegí el usuario y la fecha.`);
+      }
+    } catch (err) {
+      toastError(err.message);
+    } finally {
+      setEscaneando(false);
+    }
+  };
+
   const edit = (row) => crud.abrirEdicion(row.id, formPrestamo(row));
 
   const remove = (id) =>
     crud.confirmarY({ title: 'Eliminar préstamo', text: 'Se eliminará el registro de préstamo.', confirmText: 'Sí, eliminar' }, () => borrar('prestamos', id), 'Préstamo eliminado.');
 
-  const markReturned = (row) =>
+  const markReturned = (row, detalle) =>
     crud.confirmarY(
-      { title: 'Registrar devolución', text: `¿Confirmás la devolución de "${row.libro_titulo}"?`, confirmText: 'Registrar' },
+      { title: 'Registrar devolución', text: `¿Confirmás la devolución de "${detalle || row.libro_titulo}"?`, confirmText: 'Registrar' },
       () => actualizar('prestamos', row.id, { estado: 'devuelto', fecha_devolucion_real: hoyIso() }),
       'Devolución registrada.',
     );
@@ -56,6 +84,7 @@ export function ModuloPrestamos({ bibliotecaId, libros, usuarios, prestamos, onR
   return (
     <section className="space-y-6">
       <ModuleHeader title="Módulo de Préstamos" icon={BookOpen} color="blue" showForm={showForm} setShowForm={setShowForm} onOpen={scrollToForm} />
+      <EscanerInventario onCodigo={alEscanear} ocupado={escaneando} toastError={toastError} />
       {showForm && (
         <form ref={formRef} onSubmit={save} className="bg-white rounded-2xl shadow-xl p-6 space-y-4 border-l-8 border-blue-500">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

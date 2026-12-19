@@ -82,3 +82,16 @@ input[type="file"]::file-selector-button:hover {
   background: linear-gradient(to right, #d97706, #c2410c);
   transform: scale(1.05);
 }
+
+/* Impresión de etiquetas (spec 008 R12): solo se imprime la .zona-impresion, en A4 y con colores. */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: none; }
+  body * { visibility: hidden; }
+  .zona-impresion, .zona-impresion * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .zona-impresion { position: absolute; left: 0; top: 0; width: 190mm; }
+}

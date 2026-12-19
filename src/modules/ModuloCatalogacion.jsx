@@ -6,6 +6,7 @@ import { PROCEDENCIAS, agregarEjemplares, cargarAreas, cargarMaterias, crearLibr
 import { FichaClasificacion } from '../components/catalogacion/FichaClasificacion';
 import { PanelEjemplares } from '../components/catalogacion/PanelEjemplares';
 import { ChipCdu } from '../components/catalogacion/ChipCdu';
+import { PanelEtiquetas } from '../components/catalogacion/PanelEtiquetas';
 import { useCrud } from '../hooks/useCrud';
 import { ActionButtons, ModuleHeader, SimpleTable, FormGrid, Input, Select, SubmitButton } from '../components/ui';
 import { BuscadorObras } from '../components/catalogacion/BuscadorObras';
@@ -15,7 +16,7 @@ import { actualizarObra, puedeEditarObra } from '../services/obras';
 const clasificacionDe = ({ cdu_clase, cdu, niveles, areas, materias, genero, tipo_material }) =>
   ({ cdu_clase, cdu, niveles, areas, materias, genero, tipo_material });
 
-export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSuccess, toastError, confirmAction }) {
+export function ModuloCatalogacion({ bibliotecaId, nombreBiblioteca, libros, onReload, toastSuccess, toastError, confirmAction }) {
   const crud = useCrud({ vacio: LIBRO_VACIO, onReload, toastSuccess, toastError, confirmAction });
   const { showForm, setShowForm, editId, formData, setFormData, campo, formRef, scrollToForm } = crud;
   // Obra del catálogo compartido vinculada (spec 006 R16) y si esta cuenta puede editar su ficha (R18).
@@ -23,6 +24,7 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
   const [fichaEditable, setFichaEditable] = useState(true);
   const [areas, setAreas] = useState([]);
   const [materias, setMaterias] = useState([]);
+  const [pestania, setPestania] = useState('libros'); // 'libros' | 'etiquetas' (spec 008 fase B)
   const libroEditado = libros.find((l) => l.id === editId);
 
   useEffect(() => {
@@ -111,8 +113,25 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
 
   return (
     <section className="space-y-6">
-      <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={(abrir) => (abrir ? setShowForm(true) : cerrarFormulario())} onOpen={scrollToForm} />
-      {showForm && (
+      <ModuleHeader title="Módulo de Catalogación" icon={Library} color="amber" showForm={showForm} setShowForm={(abrir) => { setPestania('libros'); return abrir ? setShowForm(true) : cerrarFormulario(); }} onOpen={scrollToForm} />
+      <div className="flex gap-2" role="tablist">
+        {[['libros', 'Libros y ejemplares'], ['etiquetas', 'Etiquetas']].map(([id, texto]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={pestania === id}
+            onClick={() => setPestania(id)}
+            className={`px-4 py-2 rounded-xl font-semibold ${pestania === id ? 'bg-primario-600 text-white' : 'bg-white text-gray-700 hover:bg-primario-50'}`}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+      {pestania === 'etiquetas' && (
+        <PanelEtiquetas bibliotecaId={bibliotecaId} biblioteca={nombreBiblioteca} libros={libros} toastError={toastError} />
+      )}
+      {pestania === 'libros' && showForm && (
         <div ref={formRef} className="space-y-4">
           {!editId && <BuscadorObras onElegir={aplicarObra} toastError={toastError} />}
 
@@ -158,7 +177,7 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
         </div>
       )}
 
-      <SimpleTable
+      {pestania === 'libros' && <SimpleTable
         headers={['Signatura', 'Título', 'Autor', 'ISBN', 'Stock', 'Acciones']}
         rows={libros.map((l) => [
           <span key="s" className="flex items-center gap-1 font-mono text-sm"><ChipCdu clase={l.obras?.cdu_clase} />{l.signatura || ''}</span>,
@@ -168,7 +187,7 @@ export function ModuloCatalogacion({ bibliotecaId, libros, onReload, toastSucces
           `${l.cantidad_disponible ?? 0}/${l.cantidad_total ?? 0}`,
           <ActionButtons key={l.id} onEdit={() => edit(l)} onDelete={() => remove(l.id)} />,
         ])}
-      />
+      />}
     </section>
   );
 }

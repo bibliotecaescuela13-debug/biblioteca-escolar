@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASES_CDU, filtrarCatalogo, formatoInventario, listaDeTexto, mensajeCatalogo, signaturaSugerida, textoSobre } from './catalogo';
+import { CLASES_CDU, accionEscaneo, leerInventario, filtrarCatalogo, formatoInventario, listaDeTexto, mensajeCatalogo, signaturaSugerida, textoSobre } from './catalogo';
 
 describe('signaturaSugerida', () => {
   it('CDU + 3 letras del apellido + inicial del título sin artículo', () => {
@@ -41,5 +41,20 @@ describe('filtrarCatalogo (OPAC)', () => {
     expect(filtrarCatalogo(libros, { tipo: 'libro' }).map((l) => l.titulo)).toEqual(['Martín Fierro', 'Sin obra']);
     expect(filtrarCatalogo(libros, { clase: '8', genero: 'poesia', area: 'Literatura' })).toHaveLength(1);
     expect(filtrarCatalogo(libros)).toHaveLength(3);
+  });
+});
+
+describe('escaneo (R13–R14)', () => {
+  it('lee el inventario del código', () => {
+    expect(leerInventario(' 000042\n')).toBe(42);
+    expect(leerInventario('0')).toBeNull();
+    expect(leerInventario('978-950')).toBeNull();
+    expect(leerInventario('')).toBeNull();
+  });
+  it('decide la acción', () => {
+    expect(accionEscaneo(null, null)).toBe('inexistente');
+    expect(accionEscaneo({ id: 'e' }, { id: 'p' })).toBe('devolver');
+    expect(accionEscaneo({ id: 'e', baja_fecha: '2027-01-01' }, null)).toBe('baja');
+    expect(accionEscaneo({ id: 'e' }, null)).toBe('prestar');
   });
 });

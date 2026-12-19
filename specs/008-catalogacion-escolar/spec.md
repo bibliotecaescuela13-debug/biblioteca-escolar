@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🚧 En curso: fase A implementada (2026-12-19); siguen B → D → C |
+| Estado | 🚧 En curso: fases A y B implementadas (2026-12-19); siguen D → C |
 | Fecha | 2026-12-19 |
 | Depende de | Spec 006 (`obras` compartidas), 005 (migraciones y CI), 004 (`useCrud`) |
 | Requisitos PRD | Amplía RF-02 y RF-15; nuevos RF-23 a RF-28 |
-| PR / commits | PR #32 (spec + fase A) |
+| PR / commits | PR #32 (spec + fase A), fase B en PR aparte |
 
 ## 1. Contexto
 
@@ -160,8 +160,8 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [x] T5 OPAC: filtros nuevos.
 
 **Fase B**
-- [ ] T6 Etiquetas de lomo y de código de barras (A4, impresión).
-- [ ] T7 Escaneo en Préstamos (USB + cámara) para prestar o devolver.
+- [x] T6 Etiquetas de lomo y de código de barras (A4, impresión).
+- [x] T7 Escaneo en Préstamos (USB + cámara) para prestar o devolver.
 
 **Fase C**
 - [ ] T8 Ingreso en serie por ISBN y lotes de donación; importación CSV de ejemplares.
@@ -185,7 +185,7 @@ Después, el bibliotecario reemplaza los provisorios por los números reales del
 - [ ] CA5 En el OPAC, "2.º ciclo + Ciencias Naturales" devuelve libros y recursos digitales juntos.
 - [ ] CA6 Un visitante sin sesión ve la ficha de un recurso digital con candado, sin URL y sin inventarios. Un socio la abre con `abrir_recurso`. Un usuario con sesión pero sin membresía recibe un error. `select url from recursos_digitales` falla para cualquiera que no sea admin.
 - [ ] CA6b El reporte `.txt` de la biblioteca A trae solo los emails de sus socios activos. Con "desde el 1/3" separa altas y bajas. El admin de B no puede pedir los de A (la RPC falla).
-- [ ] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
+- [x] CA7 Escanear un inventario prestado ofrece la devolución; escanear uno inexistente avisa y no escribe nada.
 - [ ] CA8 Un recuento con 3 ejemplares sin escanear y sin préstamo los lista como faltantes.
 - [x] CA9 `npm run lint`, `npm test`, `npm run build` y `tests/sql/run.sh` pasan en CI.
 
@@ -229,3 +229,10 @@ Desvíos respecto del diseño, decididos al implementar:
 - **Ejemplares migrados:** procedencia `desconocida`, fecha de ingreso = alta del libro; cada préstamo abierto recibe el primer ejemplar libre.
 - **Préstamos:** se elige el ejemplar libre; el índice único parcial impide prestarlo dos veces.
 - `useFeedback` ahora devuelve funciones estables (`useCallback`) para poder usarlas en efectos.
+
+## 9. Notas de implementación (fase B)
+
+- **Code 128 propio** (`src/lib/code128.js`, sin dependencias): juego C para inventarios de 6 dígitos (etiqueta más corta) y juego B para el resto. Contrastado bit a bit con `jsbarcode` y con tests. Se descartó la dependencia.
+- **Etiquetas:** pestaña *Etiquetas* en Catalogación. Busca ejemplares sin baja ingresados desde una fecha o de un libro; se pueden destildar. Hoja A4 con 10 mm de margen: lomo 38 × 21 mm (5 por fila) y código 47,5 × 27 mm (4 por fila). `window.print()` imprime solo `.zona-impresion` (CSS en `src/index.css`), con colores.
+- **Escaneo en Préstamos:** campo con foco para el lector USB (teclado + Enter) y botón *Cámara* solo donde existe `BarcodeDetector`. El escaneo solo lee: disponible → abre el formulario con libro y ejemplar elegidos; prestado → pide confirmar la devolución; dado de baja o inexistente → aviso, sin escribir nada.
+- Las pestañas *Obras / Ejemplares / Digitales / Inventario* del diseño quedan para las fases D y C; por ahora: *Libros y ejemplares* y *Etiquetas*.
