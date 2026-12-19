@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Printer, Settings, Sparkles, Users, UserCheck, Video, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Library, LogIn, LogOut, Settings, Users, UserCheck, Wallet } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { ConfirmModal, ToastViewport } from './components/ui';
 import { LoadingScreen, WarningBanner, AccessDenied, Footer } from './components/layout';
@@ -11,7 +11,7 @@ import { ubicacionCompleta } from './services/biblioteca';
 import { permisosEn } from './lib/permisos';
 import { rutaBiblioteca } from './lib/rutas';
 import { PaginaNoEncontrada } from './pages/PaginaNoEncontrada';
-import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloImpresion, ModuloVideo, ModuloLectura, ModuloConfiguracion, ModuloGrupos, ModuloAgenda, ModuloCobro } from './modules';
+import { ModuloOPAC, Dashboard, ModuloCatalogacion, ModuloPrestamos, ModuloUsuarios, ModuloConfiguracion, ModuloGrupos, ModuloAgenda, ModuloCobro } from './modules';
 
 // Una biblioteca concreta (/b/:slug): catálogo público y, para sus admins, el panel (spec 006).
 export default function AppBiblioteca({ slug, navegar, onInicio }) {
@@ -21,9 +21,6 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const [libros, setLibros] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [prestamos, setPrestamos] = useState([]);
-  const [serviciosImpresion, setServiciosImpresion] = useState([]);
-  const [serviciosVideo, setServiciosVideo] = useState([]);
-  const [actividadesLectura, setActividadesLectura] = useState([]);
 
   const { toasts, confirmState, toastSuccess, toastError, confirmAction, resolveConfirm } = useFeedback();
   const { authLoading, session, membresias } = useAuth({ onError: toastError });
@@ -58,9 +55,6 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const SETTERS = {
     usuarios: setUsuarios,
     prestamos: setPrestamos,
-    servicios_impresion: setServiciosImpresion,
-    servicios_video: setServiciosVideo,
-    actividades_lectura: setActividadesLectura,
     libros: setLibros,
   };
 
@@ -97,9 +91,6 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
     { id: 'usuarios', label: 'Usuarios', icon: Users },
     { id: 'prestamos', label: 'Préstamos', icon: BookOpen },
     { id: 'cobro', label: 'Impresión y cobro', icon: Wallet },
-    { id: 'impresion', label: 'Impresión (anterior)', icon: Printer },
-    { id: 'video', label: 'Sala Video', icon: Video },
-    { id: 'lectura', label: 'Lectura', icon: Sparkles },
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
     { id: 'agenda', label: 'Agenda', icon: CalendarDays },
     { id: 'grupos', label: 'Grupos', icon: UserCheck },
@@ -226,9 +217,6 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
             toastError={toastError}
             usuarios={usuarios}
             prestamos={prestamos}
-            serviciosImpresion={serviciosImpresion}
-            serviciosVideo={serviciosVideo}
-            actividadesLectura={actividadesLectura}
             libros={libros}
           />
         )}
@@ -270,41 +258,6 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
 
         {isAdmin && activeModule === 'cobro' && (
           <ModuloCobro bibliotecaId={bibliotecaId} toastSuccess={toastSuccess} toastError={toastError} />
-        )}
-
-        {isAdmin && activeModule === 'impresion' && (
-          <ModuloImpresion
-            bibliotecaId={bibliotecaId}
-            usuarios={usuarios}
-            servicios={serviciosImpresion}
-            onReload={recargar('servicios_impresion')}
-            toastSuccess={toastSuccess}
-            toastError={toastError}
-            confirmAction={confirmAction}
-          />
-        )}
-
-        {isAdmin && activeModule === 'video' && (
-          <ModuloVideo
-            bibliotecaId={bibliotecaId}
-            usuarios={usuarios}
-            servicios={serviciosVideo}
-            onReload={recargar('servicios_video')}
-            toastSuccess={toastSuccess}
-            toastError={toastError}
-            confirmAction={confirmAction}
-          />
-        )}
-
-        {isAdmin && activeModule === 'lectura' && (
-          <ModuloLectura
-            bibliotecaId={bibliotecaId}
-            actividades={actividadesLectura}
-            onReload={recargar('actividades_lectura')}
-            toastSuccess={toastSuccess}
-            toastError={toastError}
-            confirmAction={confirmAction}
-          />
         )}
 
         {isAdmin && activeModule === 'agenda' && (

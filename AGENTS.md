@@ -48,11 +48,12 @@ Variables: copiar `.env.example` a `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_A
 | `supabase-migration-006-fase3-recursos.sql` | `bibliotecas.recursos` (enlaces del OPAC por biblioteca) |
 | `supabase-migration-006-fase3c-superadmin.sql` | `miembros_de_bibliotecas()`, `asignar_membresia()` (panel super admin) |
 | `supabase-migration-007-fase1-esquema.sql` | Spec 007: años lectivos, turnos/franjas, espacios, grupos, usos (reservas), tarifas, impresiones, pagos |
+| `supabase-migration-007-fase3-archivo.sql` | Spec 007 T4: tablas viejas → `archivo_2026_*` (solo lectura, se ven y exportan desde el Dashboard) |
 | `tests/sql/run.sh` | Prueba local de migraciones contra Postgres desechable (stub de Supabase) |
 
 ## Modelo de datos (resumen)
 
-`roles` (user_id → auth.users, rol ∈ admin/estudiante; sin fila = visitante) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · `servicios_impresion` · `servicios_video` · `actividades_lectura` · `asistencia_lectura`.
+`roles` (user_id → auth.users, rol ∈ admin/estudiante; sin fila = visitante) · `usuarios` (tipo ∈ docente/padre/estudiante) · `libros` (cantidad_total, cantidad_disponible, estado) · `prestamos` (libro_id, usuario_id, estado ∈ activo/devuelto/vencido) · spec 007: `anios_lectivos`, `turnos`, `franjas_horarias`, `espacios`, `servicios`, `grupos`, `usos`, `tarifas`, `impresiones`, `pagos` (todo dato operativo lleva `anio_lectivo_id`) · `archivo_2026_*` (formato anterior, solo lectura).
 
 `usuario_nombre` y `libro_titulo` están desnormalizados a propósito (foto histórica del dato).
 

@@ -163,12 +163,12 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [x] T1 SQL: años lectivos, turnos, franjas, espacios, servicios (con restricciones R1, R6).
 - [x] T2 SQL: grupos, usos, índice único parcial, trigger `validar_uso()`.
 - [x] T3 SQL: tarifas, impresiones, pagos, vista de saldos.
-- [ ] T4 SQL: archivar tablas viejas *(pendiente: va con las pantallas nuevas)*; [x] semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
+- [x] T4 SQL: archivar tablas viejas (`supabase-migration-007-fase3-archivo.sql`: `archivo_2026_*` de solo lectura, sin FKs a usuarios; pantallas viejas eliminadas); [x] semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
 - [x] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
 - [x] T6 Pantalla Configuración. *(año lectivo, turnos y franjas, espacios, servicios, precios y tope)*
 - [x] T7 Pantalla Grupos con copia del año anterior. *(grado +1, nombre recalculado si era automático, sin docentes, se destildan los que egresan)*
 - [x] T8 Agenda semanal. *(por espacio, lunes a viernes; franjas libres como atajos + otro horario; pendiente de confirmar, realizado, no vino, cancelar)*
-- [x] T9 Impresión con cobro y cuenta corriente (`ModuloCobro`, `services/impresiones.js`). La pantalla vieja queda como "Impresión (anterior)" hasta T4.
+- [x] T9 Impresión con cobro y cuenta corriente (`ModuloCobro`, `services/impresiones.js`).
 - [x] T10 Dashboard por año lectivo y exportaciones (`EstadisticasAnio`, `services/estadisticas.js`): usos por servicio, grupo, docente y espacio; impresiones por mes; deudas; CSV de cada tabla y del detalle. El archivo 2026 (CA7) va con T4.
 - [ ] T11 Actualizar `PRD.md` y `AGENTS.md` (regla: todo dato operativo lleva `anio_lectivo_id`; un año cerrado no se modifica).
 
@@ -181,7 +181,7 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [ ] CA4 Cambiar la tarifa color no cambia el importe de impresiones anteriores.
 - [ ] CA5 Una escuela con un solo turno y otra con tres pueden configurarse sin cambios de código.
 - [x] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
-- [ ] CA7 Los datos de 2026 se ven y exportan desde el archivo.
+- [x] CA7 Los datos de 2026 se ven y exportan desde el archivo.
 - [ ] CA8 `npm test` y `npm run build` sin errores.
 
 ## 5 bis. Notas de implementación — fase 1 (esquema)
