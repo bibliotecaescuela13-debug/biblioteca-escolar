@@ -97,7 +97,14 @@ export function PaginaSuperAdmin({ navegar }) {
       </button>
     );
   } else if (!esSuperadmin) {
-    contenido = <p className="bg-white rounded-xl shadow p-6 border-l-8 border-red-500 text-red-700 font-semibold">Esta cuenta no es super admin.</p>;
+    contenido = (
+      <div className="bg-white rounded-xl shadow p-6 border-l-8 border-red-500 space-y-3">
+        <p className="text-red-700 font-semibold">La cuenta {session.user?.email} no es super admin.</p>
+        <button onClick={() => supabase.auth.signOut()} className="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          Cerrar sesión y entrar con otra cuenta
+        </button>
+      </div>
+    );
   } else {
     contenido = (
       <>
