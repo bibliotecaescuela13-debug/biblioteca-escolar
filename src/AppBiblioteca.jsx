@@ -88,9 +88,10 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
 
   const adminNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    // Préstamos va al lado del Dashboard y en rojo: es lo primero que se busca con un lector esperando.
+    { id: 'prestamos', label: 'Préstamos', icon: BookOpen },
     { id: 'usuarios', label: 'Usuarios', icon: Users },
     { id: 'socios', label: 'Socios', icon: BadgeCheck },
-    { id: 'prestamos', label: 'Préstamos', icon: BookOpen },
     { id: 'cobro', label: 'Impresión y cobro', icon: Wallet },
     { id: 'catalogacion', label: 'Catalogación', icon: Library },
     { id: 'agenda', label: 'Agenda', icon: CalendarDays },
@@ -202,9 +203,13 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
                   key={id}
                   onClick={() => setActiveModule(id)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all font-semibold whitespace-nowrap ${
-                    activeModule === id
-                      ? 'bg-gradient-to-r from-primario-500 to-secundario-500 text-white shadow-lg transform scale-105'
-                      : 'text-gray-600 hover:bg-primario-100 hover:text-primario-900'
+                    id === 'prestamos'
+                      ? activeModule === id
+                        ? 'bg-red-600 text-white shadow-lg ring-2 ring-red-300 transform scale-105'
+                        : 'bg-red-50 text-red-700 border-2 border-red-500 hover:bg-red-100'
+                      : activeModule === id
+                        ? 'bg-gradient-to-r from-primario-500 to-secundario-500 text-white shadow-lg transform scale-105'
+                        : 'text-gray-600 hover:bg-primario-100 hover:text-primario-900'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

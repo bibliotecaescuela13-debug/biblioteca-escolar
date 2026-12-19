@@ -62,6 +62,7 @@ La biblioteca escolar registra préstamos, servicios anexos (impresión, sala de
 | RF-24 | Vencidos y aperturas | Préstamos vencidos por curso con recordatorio para docentes y CSV, filtro en Préstamos, aperturas digitales en el Dashboard | ✅ (spec 009) |
 | RF-25 | Invitaciones | Asignar roles y socios por email antes del primer login; se aplican solos al entrar | ✅ (spec 010) |
 | RF-26 | Catalogador rápido | Caja única (tu biblioteca → catálogo compartido → internet → a mano), sesión de carga, clasificación sugerida desde el propio catálogo y bandeja de fichas a completar | ✅ (spec 011) |
+| RF-27 | Digitales en lote | Carga de recursos digitales por lote (título + URL por línea, pegado desde planilla o archivo) con vista previa | ✅ (spec 012) |
 | RF-16 | Roles | Roles por biblioteca en `membresias` (admin, estudiante); visitante sin fila | ✅ (spec 006) |
 | RF-17 | Configuración | Año lectivo (uno abierto; cerrado = solo lectura), turnos y franjas, espacios, servicios, tarifas y tope de deuda por biblioteca | ✅ (spec 007) |
 | RF-18 | Grupos | Grupos por año lectivo con docente a cargo y copia desde el año anterior | ✅ (spec 007) |
