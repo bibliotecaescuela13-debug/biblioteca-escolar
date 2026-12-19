@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ✅ Aprobada (2026-12-18) — se implementa después de la spec 006 |
+| Estado | 🔨 En curso — fase 1 (esquema SQL) lista; siguen las pantallas |
 | Fecha | 2026-12-18 |
 | Depende de | Spec 006 (todo nace con `biblioteca_id`) |
 | Requisitos PRD | Reemplaza RF-07, RF-08, RF-09; nuevos RF-17 a RF-22 |
@@ -160,11 +160,11 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 
 ## 4. Tareas
 
-- [ ] T1 SQL: años lectivos, turnos, franjas, espacios, servicios (con restricciones R1, R6).
-- [ ] T2 SQL: grupos, usos, índice único parcial, trigger `validar_uso()`.
-- [ ] T3 SQL: tarifas, impresiones, pagos, vista de saldos.
-- [ ] T4 SQL: archivar tablas viejas; semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
-- [ ] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
+- [x] T1 SQL: años lectivos, turnos, franjas, espacios, servicios (con restricciones R1, R6).
+- [x] T2 SQL: grupos, usos, índice único parcial, trigger `validar_uso()`.
+- [x] T3 SQL: tarifas, impresiones, pagos, vista de saldos.
+- [ ] T4 SQL: archivar tablas viejas *(pendiente: va con las pantallas nuevas)*; [x] semilla para Mariano Moreno: año 2027, turno mañana con franjas de 8:00 a 12:00 (ver §7), turno tarde vacío para completar.
+- [x] T5 Tests SQL: doble reserva rechazada (R13), escritura en año cerrado rechazada (R3), docente no-docente rechazado (R11), importe congelado al cambiar tarifa (R17).
 - [ ] T6 Pantalla Configuración.
 - [ ] T7 Pantalla Grupos con copia del año anterior.
 - [ ] T8 Agenda semanal.
@@ -183,6 +183,17 @@ Selector de año lectivo en el encabezado: el año cerrado se ve en gris y desha
 - [ ] CA6 Estadística "usos por grupo" de 2027 coincide con la cuenta manual de la agenda.
 - [ ] CA7 Los datos de 2026 se ven y exportan desde el archivo.
 - [ ] CA8 `npm test` y `npm run build` sin errores.
+
+## 5 bis. Notas de implementación — fase 1 (esquema)
+
+- `supabase-migration-007-fase1-esquema.sql` solo **agrega**: la app actual sigue con `servicios_impresion`, `servicios_video` y `actividades_lectura`. El archivado (T4) se hace en el PR que reemplaza esas pantallas, para no romperlas antes.
+- **Saldo sin corte anual:** la deuda es por persona y no por año; al cerrar un año no hay que copiar saldos iniciales y la deuda sigue cobrable en el año nuevo (R5, CA3).
+- **Dinero inmutable:** impresiones y pagos no se editan ni se borran (no hay política de `delete`); se anulan con motivo obligatorio.
+- **El precio lo pone la base:** el trigger `calcular_impresion()` ignora `importe`/`precio_unitario` del cliente, usa la tarifa vigente a la fecha y congela el valor (R17, CA4). Sin tarifa cargada solo se aceptan impresiones sin cargo.
+- `fijar_tope_deuda(biblioteca, monto)`: el admin fija el tope de su biblioteca sin poder editar el resto de `bibliotecas` (eso es del super admin).
+- Todas las FKs son compuestas `(x_id, biblioteca_id)`: un uso no puede apuntar a un espacio, grupo o docente de otra biblioteca.
+- Semilla Mariano Moreno: año 2027 (01/03 al 17/12, provisorio), turnos Mañana (4 módulos de 1 h, 8 a 12) y Tarde (vacío), salas de lectura y video, servicios Lectura, Video y Taller. Sin tarifas ni tope (preguntas abiertas 1 y 4).
+- Test `tests/sql/60-servicios-007.sql`: CA1, CA2, CA3, CA3b, CA4 y R1, R3, R5, R6, R9, R11, R13, R14, R17–R20b, más aislación con un admin de otra biblioteca. Mutación verificada: debilitar el índice de R13 hace fallar el test.
 
 ## 6. Riesgos y rollback
 
