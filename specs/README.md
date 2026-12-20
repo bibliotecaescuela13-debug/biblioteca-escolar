@@ -44,3 +44,4 @@ Un cambio es "trivial" (no requiere spec) si es un typo, estilo visual menor o a
 | 010 | [Invitaciones pendientes](010-invitaciones/spec.md) | ✅ Completada | Alta |
 | 011 | [Catalogador rápido](011-catalogador-rapido/spec.md) | ✅ Completada (fase 1) | Alta |
 | 012 | [Recursos digitales en lote y Préstamos destacado](012-lote-digitales-y-prestamos/spec.md) | ✅ Completada | Media |
+| 013 | [Portal de la Red de Bibliotecas Escolares](013-portal-red/spec.md) | Propuesta | Alta |
