@@ -7,7 +7,8 @@
 export const SLUG = /^[a-z0-9-]{3,40}$/;
 
 export function parsearRuta(pathname = '/') {
-  const partes = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  // navegar() recibe rutas con ?consulta (p. ej. ?buscar= del portal, spec 013): no son parte del slug.
+  const partes = pathname.split(/[?#]/)[0].replace(/\/+$/, '').split('/').filter(Boolean);
   if (partes.length === 0) return { tipo: 'inicio' };
   if (partes.length === 1 && partes[0] === 'superadmin') return { tipo: 'superadmin' };
   if (partes[0] === 'b' && partes.length === 2 && SLUG.test(partes[1])) {

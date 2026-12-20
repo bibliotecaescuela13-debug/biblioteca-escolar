@@ -16,7 +16,7 @@ export const listarMiembros = async () => sinError(await supabase.rpc('miembros_
 export const listarTodasLasBibliotecas = async () =>
   sinError(await supabase.from('bibliotecas').select('*').order('nombre'));
 
-const CAMPOS = ['slug', 'nombre', 'escuela', 'direccion', 'localidad', 'logo_url', 'tema', 'activa'];
+const CAMPOS = ['slug', 'nombre', 'escuela', 'direccion', 'localidad', 'departamento', 'logo_url', 'tema', 'activa'];
 
 // Valida y limpia el formulario; devuelve { fila } o { error } con un mensaje para la persona.
 export function prepararBiblioteca(form) {

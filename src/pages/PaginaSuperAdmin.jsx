@@ -8,6 +8,7 @@ import { ConfirmModal, ToastViewport } from '../components/ui';
 import { LoadingScreen } from '../components/layout';
 import { FormBiblioteca, BIBLIOTECA_VACIA } from '../components/superadmin/FormBiblioteca';
 import { MiembrosBiblioteca } from '../components/superadmin/MiembrosBiblioteca';
+import { FormRed } from '../components/superadmin/FormRed';
 import {
   asignarMiembro, cancelarInvitacion, guardarBiblioteca, listarInvitaciones, listarEstadisticas, listarMiembros, listarTodasLasBibliotecas, quitarMiembro,
 } from '../services/superadmin';
@@ -126,6 +127,7 @@ export function PaginaSuperAdmin({ navegar }) {
   } else {
     contenido = (
       <>
+        <FormRed toastSuccess={toastSuccess} toastError={toastError} />
         {editando ? (
           <FormBiblioteca inicial={editando} onGuardar={guardar} onCancelar={() => setEditando(null)} toastError={toastError} />
         ) : (
