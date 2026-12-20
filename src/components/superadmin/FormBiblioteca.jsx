@@ -3,7 +3,7 @@ import { Input, Select, SubmitButton } from '../ui';
 import { TEMAS } from '../../services/biblioteca';
 import { prepararBiblioteca } from '../../services/superadmin';
 
-export const BIBLIOTECA_VACIA = { slug: '', nombre: '', escuela: '', direccion: '', localidad: '', logo_url: '', tema: 'calido', activa: true };
+export const BIBLIOTECA_VACIA = { slug: '', nombre: '', escuela: '', direccion: '', localidad: '', departamento: '', logo_url: '', tema: 'calido', activa: true };
 
 const ETIQUETA_TEMA = { calido: 'Cálido', bosque: 'Bosque', oceano: 'Océano', uva: 'Uva' };
 
@@ -41,7 +41,8 @@ export function FormBiblioteca({ inicial, onGuardar, onCancelar, toastError }) {
         <Input placeholder="Dirección web (slug) *, ej. escuela-20" value={form.slug} onChange={set('slug')} required />
         <Input placeholder="Escuela" value={form.escuela || ''} onChange={set('escuela')} />
         <Input placeholder="Dirección postal" value={form.direccion || ''} onChange={set('direccion')} />
-        <Input placeholder="Localidad" value={form.localidad || ''} onChange={set('localidad')} />
+        <Input placeholder="Localidad (agrupa en el portal), ej. General Ramírez" value={form.localidad || ''} onChange={set('localidad')} />
+        <Input placeholder="Departamento (opcional), ej. Diamante" value={form.departamento || ''} onChange={set('departamento')} />
         <Input placeholder="URL del logo (https://…)" value={form.logo_url || ''} onChange={set('logo_url')} />
         <Select value={form.tema} onChange={set('tema')} options={TEMAS.map((t) => [t, `Tema ${ETIQUETA_TEMA[t]}`])} />
         <VistaPreviaTema tema={form.tema} />

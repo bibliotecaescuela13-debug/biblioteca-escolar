@@ -69,6 +69,7 @@ export function normalizarBiblioteca(fila) {
     escuela: fila.escuela || '',
     direccion: fila.direccion || '',
     localidad: fila.localidad || '',
+    departamento: fila.departamento || '', // spec 013
     logo_url: fila.logo_url && esUrlSegura(fila.logo_url) ? fila.logo_url : null,
     tema: TEMAS.includes(fila.tema) ? fila.tema : 'calido',
     // Si la columna recursos todavía no existe (migración fase 3 sin aplicar), no se muestra nada.

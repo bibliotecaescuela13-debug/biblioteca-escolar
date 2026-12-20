@@ -36,7 +36,8 @@ function RecursosDigitales({ recursos, accesoDigital, conSesion, onLogin, toastE
 const selectFiltro = 'border-2 border-primario-200 rounded-xl py-2 px-3 text-sm bg-white focus:border-primario-500';
 
 export function ModuloOPAC({ libros, biblioteca, accesoDigital = false, conSesion = false, onLogin, toastError = () => {} }) {
-  const [query, setQuery] = useState('');
+  // Spec 013: el portal de la red abre el OPAC con ?buscar=título.
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('buscar') || '');
   const [digitales, setDigitales] = useState([]);
 
   // Recursos digitales (fase D). Si la base todavía no los tiene, el OPAC sigue con lo físico.

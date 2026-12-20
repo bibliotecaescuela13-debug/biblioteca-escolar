@@ -27,3 +27,10 @@ describe('parsearRuta (spec 006 R11)', () => {
     expect(parsearRuta('/superadmin/x')).toEqual({ tipo: 'no_encontrada' });
   });
 });
+
+describe('parsearRuta con consulta (spec 013)', () => {
+  it('ignora ?buscar= y #', () => {
+    expect(parsearRuta('/b/mariano-moreno?buscar=Mart%C3%ADn')).toEqual({ tipo: 'biblioteca', slug: 'mariano-moreno' });
+    expect(parsearRuta('/?x=1')).toEqual({ tipo: 'inicio' });
+  });
+});

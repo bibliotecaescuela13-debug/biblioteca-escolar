@@ -97,4 +97,9 @@ aplicar supabase/migrations/20261201001800_008_fix_agregar_ejemplares.sql
 aplicar supabase/migrations/20261201001800_008_fix_agregar_ejemplares.sql   # idempotencia
 $P -f tests/sql/99b-agregar-ejemplares-sin-lote.sql
 
+# Spec 013: portal de la red.
+aplicar supabase/migrations/20261201001900_013_portal_red.sql
+aplicar supabase/migrations/20261201001900_013_portal_red.sql   # idempotencia
+$P -f tests/sql/99c-portal-red-013.sql
+
 echo "== TODAS LAS PRUEBAS SQL PASARON =="

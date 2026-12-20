@@ -7,6 +7,7 @@ import { cargarCatalogo, cargarTablas, TABLAS_ADMIN, TABLAS_AFECTADAS } from './
 import { useAuth } from './hooks/useAuth';
 import { useFeedback } from './hooks/useFeedback';
 import { useBiblioteca } from './hooks/useBiblioteca';
+import { recordarMiBiblioteca } from './services/red';
 import { ubicacionCompleta } from './services/biblioteca';
 import { permisosEn } from './lib/permisos';
 import { rutaBiblioteca } from './lib/rutas';
@@ -25,6 +26,8 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
   const { toasts, confirmState, toastSuccess, toastError, confirmAction, resolveConfirm } = useFeedback();
   const { authLoading, session, membresias } = useAuth({ onError: toastError });
   const { biblioteca, estado } = useBiblioteca(slug);
+  // Spec 013 R2: el portal ofrece "Ir a mi biblioteca" con la última visitada.
+  useEffect(() => { if (biblioteca?.slug) recordarMiBiblioteca(biblioteca.slug); }, [biblioteca?.slug]);
   const bibliotecaId = biblioteca?.id ?? null;
   const { esAdmin: isAdmin, esEstudiante: isStudent, esSuperadmin, otrasQueAdministra, accesoDigital } = permisosEn(membresias, bibliotecaId);
 
