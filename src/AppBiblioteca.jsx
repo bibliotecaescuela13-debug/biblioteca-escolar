@@ -39,6 +39,16 @@ export default function AppBiblioteca({ slug, navegar, onInicio }) {
     if (isAdmin && bibliotecaId) loadAdminData();
   }, [isAdmin, bibliotecaId]);
 
+  // El admin entra directo a Préstamos (lo primero que se busca con un lector esperando),
+  // salvo que venga del portal con una búsqueda (?buscar=) para el catálogo.
+  const [abrioPanel, setAbrioPanel] = useState(false);
+  useEffect(() => {
+    if (!isAdmin || abrioPanel) return;
+    setAbrioPanel(true);
+    const conBusqueda = new URLSearchParams(window.location.search).has('buscar');
+    if (!conBusqueda) setActiveModule((actual) => (actual === 'opac' ? 'prestamos' : actual));
+  }, [isAdmin, abrioPanel]);
+
   const loadPublicData = async () => {
     // Sin id (modo degradado o respaldo sin conexión) no hay catálogo que filtrar.
     if (!isSupabaseConfigured || !bibliotecaId) {
